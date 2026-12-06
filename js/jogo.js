@@ -7,7 +7,7 @@ const Jogo = (() => {
   let mesaEmResposta = null;
   let numeroDigitado = "";
   let trechoAcabou = false;
-  let dicaVisivel = false;
+  let nivelDaDica = 0;
   let ajudaUsada = false;
   let resultado = null;
   let alternativas = [];
@@ -154,13 +154,14 @@ const Jogo = (() => {
   }
 
   function montarTextoDaDica(musica) {
-    if (musica.dica) {
-      return musica.dica;
+    return Dicas.textoAte(musica, nivelDaDica);
+  }
+
+  function rotuloDoBotaoDeDica() {
+    if (nivelDaDica === 0 || !estadosComDica.includes(estado)) {
+      return "Dica";
     }
-    const palavras = musica.titulo.split(" ").length;
-    const inicial = musica.titulo.charAt(0).toUpperCase();
-    const rotuloPalavras = palavras === 1 ? "palavra" : "palavras";
-    return `${musica.decada} • título com ${palavras} ${rotuloPalavras} • começa com “${inicial}”`;
+    return `Dica ${nivelDaDica}/${Dicas.niveis(musicaAtual()).length}`;
   }
 
   function calcularPontosPerdidos(mesa) {
@@ -404,13 +405,18 @@ const Jogo = (() => {
   }
 
   function renderizar() {
+    if (recargaPendente && (estado === "boasvindas" || estado === "inicio")) {
+      recargaPendente = false;
+      window.location.reload();
+      return;
+    }
     const comDica = estadosComDica.includes(estado);
     const apresentacao = apresentacoes[estado]();
     const concluidas = emPartida() && !modoDesempate ? indiceMusica : (estado === "encerrado" || modoDesempate ? totalDaPartida() : 0);
     const progressoTexto = modoDesempate ? `Desempate ${indiceMusica + 1} de ${totalMusicas()}` : `Música ${indiceMusica + 1} de ${totalMusicas()}`;
     const especial = especialDaMusica();
     const textoDeApoio = estado === "inicio" ? mensagemDoInicio() : "";
-    const textoDaDica = comDica && dicaVisivel ? montarTextoDaDica(musicaAtual()) : textoDeApoio;
+    const textoDaDica = comDica && nivelDaDica > 0 ? montarTextoDaDica(musicaAtual()) : textoDeApoio;
 
     Tela.definirEstado(estado);
     Tela.definirModoResposta(CONFIGURACAO.modoResposta);
@@ -428,7 +434,8 @@ const Jogo = (() => {
     Tela.definirTextoDica(textoDaDica);
     Tela.atualizarBarra({
       mostrarDica: comDica,
-      dicaAtiva: dicaVisivel,
+      dicaAtiva: nivelDaDica > 0,
+      rotuloDica: rotuloDoBotaoDeDica(),
       mostrarAjuda: estado === "tocando" || estado === "pausado",
       ajudaDisponivel: !ajudaUsada,
       mostrarParar: emPartida()
@@ -480,7 +487,7 @@ const Jogo = (() => {
     mesaEmResposta = null;
     numeroDigitado = "";
     trechoAcabou = false;
-    dicaVisivel = false;
+    nivelDaDica = 0;
     ajudaUsada = false;
     coringaAtivo = false;
     ocorrenciaPendente = null;
@@ -527,7 +534,7 @@ const Jogo = (() => {
   function encerrar() {
     limparTemporizadores();
     estado = "encerrado";
-    dicaVisivel = false;
+    nivelDaDica = 0;
     resultado = null;
     ReprodutorTrecho.parar();
     modoDesempate = false;
@@ -1244,7 +1251,7 @@ const Jogo = (() => {
     if (!estadosComDica.includes(estado)) {
       return;
     }
-    dicaVisivel = !dicaVisivel;
+    nivelDaDica = nivelDaDica >= Dicas.niveis(musicaAtual()).length ? 0 : nivelDaDica + 1;
     renderizar();
   }
 
@@ -1438,6 +1445,15 @@ const Jogo = (() => {
   }
 
   let arquivosSemAudioPendentes = null;
+  let recargaPendente = false;
+
+  function recarregarQuandoPossivel() {
+    if (estado === "boasvindas" || estado === "inicio") {
+      window.location.reload();
+      return;
+    }
+    recargaPendente = true;
+  }
 
   function aplicarDisponibilidadeDeAudios(arquivos) {
     if (estado !== "boasvindas" && estado !== "inicio") {
@@ -1523,6 +1539,7 @@ const Jogo = (() => {
     confirmarEncerramento,
     confirmarAvisoDaLista,
     aplicarDisponibilidadeDeAudios,
+    recarregarQuandoPossivel,
     desfazerPontuacao,
     alternarPlacar,
     alternarGuia,

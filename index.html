@@ -261,7 +261,7 @@
       <p id="miniPlacar" class="mini-placar" hidden></p>
       <nav class="barra-controles" aria-label="Controles do apresentador">
         <button id="botaoVoltarGeral" class="botao-controle" type="button" hidden>← Voltar <small>ESC</small></button>
-        <button id="botaoDica" class="botao-controle" type="button" aria-pressed="false" hidden>Dica <small>D</small></button>
+        <button id="botaoDica" class="botao-controle" type="button" aria-pressed="false" hidden><span id="rotuloDica">Dica</span> <small>D</small></button>
         <button id="botaoAjuda" class="botao-controle" type="button" hidden>+5 segundos <small>A</small></button>
         <button id="botaoMusicas" class="botao-controle" type="button">Músicas <small>L</small></button>
         <button id="botaoPlacar" class="botao-controle" type="button">Placar <small>P</small></button>
@@ -289,6 +289,7 @@
       <button id="botaoCartaoChecklist" class="cartao-dispositivo" type="button"><span class="passo-preparacao">3</span><strong>Testar tudo</strong><span>Som, tela cheia e cada áudio</span><small id="statusChecklist" class="status-preparacao"></small></button>
       <button id="botaoCartaoOffline" class="cartao-dispositivo" type="button"><span class="passo-preparacao">4</span><strong>Usar sem internet</strong><span id="situacaoOffline">Verificando…</span></button>
     </div>
+    <button id="botaoAtualizarJogo" class="botao-grande" type="button">Atualizar o jogo (limpar versão antiga)</button>
   </section>
 
   <section id="editorMesas" class="sobreposicao" role="dialog" aria-modal="true" data-pai="preparacao" hidden>
@@ -529,7 +530,7 @@
         <div class="guia-cartoes">
           <div class="guia-cartao">
             <p class="guia-cartao__numero">Dica</p>
-            <p>Mostra uma pista na tela. Não custa nada. Tecla D.</p>
+            <p>Mostra uma pista na tela, sem dar a resposta. Cada toque mostra uma pista mais forte (até 3). Não custa nada. Tecla D.</p>
           </div>
           <div class="guia-cartao">
             <p class="guia-cartao__numero">+5s</p>
@@ -763,6 +764,7 @@
   <script src="js/configuracao.js"></script>
   <script src="js/musicas.js"></script>
   <script src="js/armazenamento.js"></script>
+  <script src="js/dicas.js"></script>
   <script src="js/catalogo.js"></script>
   <script src="js/ajustes.js"></script>
   <script src="js/mesas.js"></script>

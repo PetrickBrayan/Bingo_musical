@@ -63,6 +63,10 @@ const Catalogo = (() => {
     if (String(musica.dica || "").trim()) {
       resultado.dica = String(musica.dica).trim();
     }
+    const dicas = Array.isArray(musica.dicas) ? musica.dicas.map((texto) => String(texto || "").trim()).filter(Boolean).slice(0, 4) : [];
+    if (dicas.length) {
+      resultado.dicas = dicas;
+    }
     if (String(musica.parteParaCantar || "").trim()) {
       resultado.parteParaCantar = String(musica.parteParaCantar).trim();
     }
@@ -165,6 +169,9 @@ const Catalogo = (() => {
       if (chave !== "|" && porMusica[chave] !== undefined) {
         problemas.push({ posicao, texto: `Música ${numero}: "${musica.titulo}" já aparece na posição ${porMusica[chave] + 1}.` });
       }
+      if (typeof Dicas !== "undefined" && Dicas.entregaResposta(musica)) {
+        problemas.push({ posicao, texto: `Música ${numero}: a dica cita o título ou o cantor e entrega a resposta.` });
+      }
       if (!(Number(musica.pontos) >= 1)) {
         problemas.push({ posicao, texto: `Música ${numero}: os pontos precisam ser 1 ou mais.` });
       }
@@ -182,7 +189,7 @@ const Catalogo = (() => {
   }
 
   function gerarCodigo(lista, desempate) {
-    const campos = ["titulo", "interprete", "decada", "categoria", "duracaoSegundos", "pontos", "arquivo", "especial", "dica", "parteParaCantar"];
+    const campos = ["titulo", "interprete", "decada", "categoria", "duracaoSegundos", "pontos", "arquivo", "especial", "dica", "dicas", "parteParaCantar"];
     const linhaDe = (musica) => {
       const partes = campos
         .filter((campo) => musica[campo] !== undefined && musica[campo] !== "")

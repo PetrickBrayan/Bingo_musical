@@ -39,6 +39,7 @@ const Tela = (() => {
   const comentarioResultado = pegar("comentarioResultado");
   const podio = pegar("podio");
   const botaoDica = pegar("botaoDica");
+  const rotuloDica = pegar("rotuloDica");
   const botaoAjuda = pegar("botaoAjuda");
   const botaoMusicas = pegar("botaoMusicas");
   const botaoPlacar = pegar("botaoPlacar");
@@ -318,6 +319,7 @@ const Tela = (() => {
   function atualizarBarra(situacao) {
     botaoDica.hidden = !situacao.mostrarDica;
     botaoDica.setAttribute("aria-pressed", String(situacao.dicaAtiva));
+    rotuloDica.textContent = situacao.rotuloDica || "Dica";
     botaoAjuda.hidden = !situacao.mostrarAjuda;
     botaoAjuda.disabled = !situacao.ajudaDisponivel;
     botaoParar.hidden = !situacao.mostrarParar;

@@ -22,15 +22,69 @@ const Offline = (() => {
     });
     window.addEventListener("online", avisar);
     window.addEventListener("offline", avisar);
+    sincronizarVersao();
     if (!suportado()) {
       avisar();
       return;
     }
-    navigator.serviceWorker.register("sw.js").then(avisar).catch(avisar);
+    const tinhaControlador = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (tinhaControlador && !recarregando) {
+        recarregando = true;
+        if (typeof Jogo !== "undefined" && Jogo.recarregarQuandoPossivel) {
+          Jogo.recarregarQuandoPossivel();
+        }
+      }
+    });
+    navigator.serviceWorker.register("sw.js")
+      .then((registro) => {
+        registro.update().catch(() => null);
+        avisar();
+      })
+      .catch(avisar);
+  }
+
+  let recarregando = false;
+
+  function sincronizarVersao() {
+    if (Armazenamento.carregar(CONFIGURACAO.chaveVersaoApp) === CONFIGURACAO.versaoDoApp) {
+      return;
+    }
+    Armazenamento.salvar(CONFIGURACAO.chaveVersaoApp, CONFIGURACAO.versaoDoApp);
+    if (!window.caches) {
+      return;
+    }
+    caches.keys()
+      .then((nomes) => Promise.all(nomes.filter((nome) => nome.indexOf("bingo-app-") === 0).map((nome) => caches.delete(nome))))
+      .catch(() => null);
+  }
+
+  function limparTudo() {
+    const registros = suportado() ? navigator.serviceWorker.getRegistrations() : Promise.resolve([]);
+    return registros
+      .then((lista) => Promise.all(lista.map((registro) => registro.unregister())))
+      .then(() => (window.caches ? caches.keys() : []))
+      .then((nomes) => Promise.all(nomes.filter((nome) => nome.indexOf("bingo-") === 0).map((nome) => caches.delete(nome))))
+      .then(() => {
+        Armazenamento.limpar(CONFIGURACAO.chaveMusicas);
+        Armazenamento.limpar(CONFIGURACAO.chaveAssinaturaMusicas);
+        Armazenamento.limpar(CONFIGURACAO.chaveVersaoApp);
+        Armazenamento.limpar(CONFIGURACAO.chaveValidadoresAudios);
+      })
+      .catch(() => null);
+  }
+
+  function esquecerAudio(endereco) {
+    if (!window.caches) {
+      return Promise.resolve();
+    }
+    return caches.open(nomeCacheAudios)
+      .then((cache) => cache.delete(new URL(endereco, location.href).href.split("?")[0]))
+      .catch(() => null);
   }
 
   function listaDeAudios() {
-    return MUSICAS.concat(MUSICAS_DESEMPATE).map((musica) => CONFIGURACAO.pastaAudios + musica.arquivo);
+    return Catalogo.copiaAtual().concat(MUSICAS_DESEMPATE).map((musica) => CONFIGURACAO.pastaAudios + musica.arquivo);
   }
 
   function contarAudiosGuardados() {
@@ -96,5 +150,5 @@ const Offline = (() => {
     });
   }
 
-  return { registrar, situacao, baixarAudios, instalar, suportado };
+  return { registrar, situacao, baixarAudios, instalar, suportado, limparTudo, esquecerAudio };
 })();

@@ -107,6 +107,13 @@ const Preparacao = (() => {
     });
   }
 
+  function limparEAtualizar() {
+    Tela.mostrarAviso("Limpando e atualizando…");
+    Offline.limparTudo().then(() => {
+      window.location.href = window.location.pathname + "?atualizado=" + Date.now();
+    });
+  }
+
   function acionarOffline() {
     Offline.situacao().then((estado) => {
       if (!estado.disponivel || !estado.pronto) {
@@ -401,6 +408,18 @@ const Preparacao = (() => {
     testarAudios(true);
   }
 
+  function conferirValidadorDoAudio(endereco, resposta) {
+    const atual = [resposta.headers.get("ETag"), resposta.headers.get("Last-Modified"), resposta.headers.get("Content-Length")].join("|");
+    const guardados = Armazenamento.carregar(CONFIGURACAO.chaveValidadoresAudios) || {};
+    if (guardados[endereco] !== undefined && guardados[endereco] !== atual) {
+      Offline.esquecerAudio(endereco);
+    }
+    if (guardados[endereco] !== atual) {
+      guardados[endereco] = atual;
+      Armazenamento.salvar(CONFIGURACAO.chaveValidadoresAudios, guardados);
+    }
+  }
+
   function consultarServidor(endereco) {
     if (!window.fetch || location.protocol === "file:") {
       return Promise.resolve("desconhecido");
@@ -410,6 +429,9 @@ const Preparacao = (() => {
         const tipo = resposta.headers.get("Content-Type") || "";
         if (resposta.status === 404 || resposta.status === 410 || (resposta.ok && tipo.indexOf("text/html") === 0)) {
           return "faltando";
+        }
+        if (resposta.ok) {
+          conferirValidadorDoAudio(endereco, resposta);
         }
         return resposta.ok ? "existe" : "desconhecido";
       })
@@ -770,6 +792,7 @@ const Preparacao = (() => {
     aoClicar("botaoCartaoMusicas", abrirEditorMusicas);
     aoClicar("botaoCartaoChecklist", abrirChecklist);
     aoClicar("botaoCartaoOffline", acionarOffline);
+    aoClicar("botaoAtualizarJogo", limparEAtualizar);
     aoClicar("botaoSugerirNomes", () => {
       Mesas.sugerirNomes(CONFIGURACAO.quantidadeMesas);
       renderizarEditorMesas();

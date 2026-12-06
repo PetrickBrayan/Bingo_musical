@@ -1,4 +1,4 @@
-const VERSAO = "v1";
+const VERSAO = "2026.11.23-1";
 const CACHE_APP = "bingo-app-" + VERSAO;
 const CACHE_AUDIOS = "bingo-audios-v1";
 const ARQUIVOS_DO_APP = [
@@ -22,6 +22,8 @@ const ARQUIVOS_DO_APP = [
   "js/efeitos.js",
   "js/confete.js",
   "js/certificado.js",
+  "js/relatorio.js",
+  "js/dicas.js",
   "js/offline.js",
   "js/tela.js",
   "js/preparacao.js",
@@ -73,7 +75,7 @@ function tratarAudio(requisicao) {
     if (guardado) {
       return responderComFaixa(requisicao, guardado);
     }
-    return fetch(chave).then((resposta) => {
+    return fetch(chave, { cache: "no-cache" }).then((resposta) => {
       if (resposta.ok) {
         cache.put(chave, resposta.clone());
         return responderComFaixa(requisicao, resposta);
@@ -94,6 +96,12 @@ function tratarArquivoDoApp(requisicao) {
     })
     .catch(() => caches.match(requisicao, { ignoreSearch: true }).then((guardado) => guardado || caches.match("index.html")));
 }
+
+self.addEventListener("message", (evento) => {
+  if (evento.data === "pular-espera") {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener("fetch", (evento) => {
   const requisicao = evento.request;
