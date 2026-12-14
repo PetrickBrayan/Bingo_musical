@@ -7,6 +7,101 @@ const Certificado = (() => {
   const marrom = "#3a2210";
   const serifa = "Georgia, 'Times New Roman', serif";
 
+  const padroes = {
+    faixa: "CERTIFICADO DE MESA CAMPEÃ",
+    subtitulo: "ANOS DOURADOS",
+    abertura: "Conferimos, com muito orgulho, à",
+    nome: "",
+    nomeEmBranco: false,
+    mensagem: "",
+    data: "",
+    cargoEsquerda: "Apresentador(a) do evento",
+    nomeEsquerda: "",
+    cargoDireita: "Equipe Bingo Musical",
+    nomeDireita: "Bingo Musical",
+    podio: false
+  };
+  const limitesDeTexto = { faixa: 60, subtitulo: 50, abertura: 80, nome: 60, mensagem: 260, data: 60, cargoEsquerda: 50, nomeEsquerda: 40, cargoDireita: 50, nomeDireita: 40 };
+
+  function normalizarPersonalizacao(bruta) {
+    const origem = bruta && typeof bruta === "object" ? bruta : {};
+    const resultado = {};
+    Object.keys(padroes).forEach((campo) => {
+      if (typeof padroes[campo] === "boolean") {
+        resultado[campo] = typeof origem[campo] === "boolean" ? origem[campo] : padroes[campo];
+        return;
+      }
+      resultado[campo] = typeof origem[campo] === "string" ? origem[campo].slice(0, limitesDeTexto[campo]) : padroes[campo];
+    });
+    if (!resultado.faixa.trim()) {
+      resultado.faixa = padroes.faixa;
+    }
+    return resultado;
+  }
+
+  function carregarPersonalizacao() {
+    return normalizarPersonalizacao(Armazenamento.carregar(CONFIGURACAO.chaveCertificado));
+  }
+
+  function salvarPersonalizacao(personalizacao) {
+    const normalizada = normalizarPersonalizacao(personalizacao);
+    Armazenamento.salvar(CONFIGURACAO.chaveCertificado, normalizada);
+    return normalizada;
+  }
+
+  function restaurarPersonalizacao() {
+    Armazenamento.limpar(CONFIGURACAO.chaveCertificado);
+    return normalizarPersonalizacao(null);
+  }
+
+  function larguraEspacada(contexto, texto, espaco) {
+    return Array.from(texto).reduce((soma, letra) => soma + contexto.measureText(letra).width, 0) + espaco * (Array.from(texto).length - 1);
+  }
+
+  function ajustarFonteEspacada(contexto, texto, estilo, tamanhoInicial, espaco, larguraMaxima) {
+    let tamanho = tamanhoInicial;
+    let espacoAtual = espaco;
+    do {
+      contexto.font = `${estilo} ${tamanho}px ${serifa}`;
+      espacoAtual = espaco * (tamanho / tamanhoInicial);
+      tamanho -= 2;
+    } while (larguraEspacada(contexto, texto, espacoAtual) > larguraMaxima && tamanho > 20);
+    return espacoAtual;
+  }
+
+  function ajustarCursiva(contexto, texto, tamanhoInicial, larguraMaxima) {
+    let tamanho = tamanhoInicial;
+    do {
+      contexto.font = `italic ${tamanho}px "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive`;
+      tamanho -= 4;
+    } while (contexto.measureText(texto).width > larguraMaxima && tamanho > 36);
+  }
+
+  function substituirMarcadores(texto, dados) {
+    return texto
+      .replace(/\{posicao\}/g, String(dados.posicao))
+      .replace(/\{pontos\}/g, String(dados.pontos))
+      .replace(/\{mesas\}/g, String(dados.totalMesas))
+      .replace(/\{mesa\}/g, dados.mesa);
+  }
+
+  function linhasDaMensagem(dados, p) {
+    if (p.mensagem.trim()) {
+      return substituirMarcadores(p.mensagem, dados).split(/\r?\n/).map((linha) => linha.trim()).filter(Boolean).slice(0, 3);
+    }
+    if (dados.exemplo) {
+      return ["pelo brilhante desempenho na competição musical dos Anos Dourados,", "e pela alegria de participar desta grande celebração."];
+    }
+    return [
+      "pelo brilhante desempenho na competição musical dos Anos Dourados,",
+      `conquistando o ${dados.posicao}º lugar com ${dados.pontos} pontos entre ${dados.totalMesas} mesas participantes.`
+    ];
+  }
+
+  function textoDaFaixa(dados, p) {
+    return dados.posicao > 1 ? `CERTIFICADO DE ${dados.posicao}º LUGAR` : p.faixa;
+  }
+
   function textoEspacado(contexto, texto, x, y, espaco) {
     const letras = Array.from(texto);
     const larguras = letras.map((letra) => contexto.measureText(letra).width);
@@ -171,7 +266,7 @@ const Certificado = (() => {
     });
   }
 
-  function desenharCabecalho(c) {
+  function desenharCabecalho(c, p) {
     const cx = largura / 2;
     for (let i = 0; i <= 28; i++) {
       const a = Math.PI + (Math.PI * i) / 28;
@@ -209,7 +304,10 @@ const Certificado = (() => {
     c.shadowColor = "transparent";
     c.font = `bold 46px ${serifa}`;
     c.fillStyle = vinho;
-    textoEspacado(c, "ANOS DOURADOS", cx, 530, 30);
+    if (p.subtitulo.trim()) {
+      const espacoDoSubtitulo = ajustarFonteEspacada(c, p.subtitulo.toUpperCase(), "bold", 46, 30, 860);
+      textoEspacado(c, p.subtitulo.toUpperCase(), cx, 530, espacoDoSubtitulo);
+    }
 
     [-1, 1].forEach((lado) => {
       c.beginPath();
@@ -251,12 +349,12 @@ const Certificado = (() => {
     c.strokeStyle = ouroClaro;
     c.lineWidth = 4;
     c.strokeRect(cx - meia + 12, y + 12, meia * 2 - 24, 106);
-    c.font = `bold 68px ${serifa}`;
+    const espacoDaFaixa = ajustarFonteEspacada(c, texto, "bold", 68, 9, meia * 2 - 160);
     c.fillStyle = "#fff3d6";
     c.shadowColor = "rgba(0, 0, 0, 0.45)";
     c.shadowBlur = 4;
     c.shadowOffsetY = 3;
-    textoEspacado(c, texto, cx, y + 88, 9);
+    textoEspacado(c, texto, cx, y + 88, espacoDaFaixa);
     c.shadowColor = "transparent";
   }
 
@@ -289,20 +387,35 @@ const Certificado = (() => {
     return c.measureText(texto).width;
   }
 
-  function desenharCorpo(c, dados) {
+  function desenharCorpo(c, dados, p) {
     const cx = largura / 2;
     c.textAlign = "center";
     c.fillStyle = marrom;
     c.font = `italic 54px ${serifa}`;
-    c.fillText("Conferimos, com muito orgulho, à", cx, 830);
+    if (p.abertura.trim()) {
+      c.fillText(p.abertura, cx, 830);
+    }
 
     c.fillStyle = vinho;
-    const larguraNome = ajustarFonte(c, dados.mesa, 168, 1500);
-    c.shadowColor = "rgba(184, 137, 42, 0.45)";
-    c.shadowBlur = 8;
-    c.shadowOffsetY = 4;
-    c.fillText(dados.mesa, cx, 990);
-    c.shadowColor = "transparent";
+    const nomeEscolhido = p.nome.trim() || dados.mesa;
+    const emBranco = p.nomeEmBranco || !nomeEscolhido;
+    let larguraNome = 900;
+    if (emBranco) {
+      c.beginPath();
+      c.moveTo(cx - 650, 985);
+      c.lineTo(cx + 650, 985);
+      c.strokeStyle = marrom;
+      c.lineWidth = 3;
+      c.stroke();
+      larguraNome = 1300;
+    } else {
+      larguraNome = ajustarFonte(c, nomeEscolhido, 168, 1500);
+      c.shadowColor = "rgba(184, 137, 42, 0.45)";
+      c.shadowBlur = 8;
+      c.shadowOffsetY = 4;
+      c.fillText(nomeEscolhido, cx, 990);
+      c.shadowColor = "transparent";
+    }
 
     const limite = Math.min(larguraNome / 2 + 80, 1000);
     estrelaDeOitoPontas(c, cx - limite, 950, 26, ouroEscuro);
@@ -320,17 +433,23 @@ const Certificado = (() => {
 
     c.fillStyle = marrom;
     c.font = `46px ${serifa}`;
-    c.fillText("pelo brilhante desempenho na competição musical dos Anos Dourados,", cx, 1110);
-    c.fillText(`conquistando o ${dados.posicao}º lugar com ${dados.pontos} pontos entre ${dados.totalMesas} mesas participantes.`, cx, 1175);
+    linhasDaMensagem(dados, p).forEach((linha, indice) => {
+      let tamanho = 46;
+      do {
+        c.font = `${tamanho}px ${serifa}`;
+        tamanho -= 2;
+      } while (c.measureText(linha).width > 2000 && tamanho > 24);
+      c.fillText(linha, cx, 1110 + indice * 65);
+    });
 
-    if (dados.trofeus.length > 0) {
+    if (dados.trofeus.length > 0 && !dados.exemplo) {
       c.font = `italic bold 44px ${serifa}`;
       c.fillStyle = ouroEscuro;
       c.fillText(`🏆 ${dados.trofeus.join("  •  ")}`, cx, 1232);
     }
   }
 
-  function desenharSelo(c, x, y) {
+  function desenharSelo(c, x, y, posicao) {
     c.save();
     c.translate(x, y);
     c.scale(0.88, 0.88);
@@ -375,7 +494,7 @@ const Certificado = (() => {
     c.textAlign = "center";
     c.fillStyle = vinho;
     c.font = `bold 108px ${serifa}`;
-    c.fillText("1º", 0, 22);
+    c.fillText(`${posicao || 1}º`, 0, 22);
     c.font = `bold 28px ${serifa}`;
     textoEspacado(c, "LUGAR", 0, 62, 6);
     c.font = `bold 20px ${serifa}`;
@@ -383,7 +502,7 @@ const Certificado = (() => {
     c.restore();
   }
 
-  function desenharAssinaturas(c, dados) {
+  function desenharAssinaturas(c, dados, p) {
     const y = 1500;
     const esquerda = 640;
     const direita = largura - 640;
@@ -398,23 +517,29 @@ const Certificado = (() => {
     c.textAlign = "center";
     c.fillStyle = marrom;
     c.font = `34px ${serifa}`;
-    c.fillText("Apresentador(a) do evento", esquerda, y + 50);
-    c.fillText("Equipe Bingo Musical", direita, y + 50);
-    c.font = `italic 92px "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive`;
-    c.fillStyle = "#1f3a6b";
-    c.save();
-    c.translate(direita, y - 24);
-    c.rotate(-0.04);
-    c.fillText("Bingo Musical", 0, 0);
-    c.restore();
-    desenharSelo(c, largura / 2, 1395);
+    c.fillText(p.cargoEsquerda, esquerda, y + 50);
+    c.fillText(p.cargoDireita, direita, y + 50);
+    [[esquerda, p.nomeEsquerda], [direita, p.nomeDireita]].forEach((assinatura) => {
+      if (!assinatura[1].trim()) {
+        return;
+      }
+      ajustarCursiva(c, assinatura[1], 92, 520);
+      c.fillStyle = "#1f3a6b";
+      c.save();
+      c.translate(assinatura[0], y - 24);
+      c.rotate(-0.04);
+      c.fillText(assinatura[1], 0, 0);
+      c.restore();
+    });
+    desenharSelo(c, largura / 2, 1395, dados.exemplo ? 1 : dados.posicao);
   }
 
-  function desenharRodape(c, dados) {
+  function desenharRodape(c, dados, p) {
     c.textAlign = "center";
     c.fillStyle = "#6b4a2a";
     c.font = `32px ${serifa}`;
-    c.fillText(`Emitido em ${dados.dataTexto}, às ${dados.horaTexto}   •   Certificado nº ${dados.numero}   •   Jogo criado por Petrick Brayan`, largura / 2, 1598);
+    const inicioDoRodape = p.data.trim() ? p.data.trim() : `Emitido em ${dados.dataTexto}, às ${dados.horaTexto}`;
+    c.fillText(`${inicioDoRodape}   •   Certificado nº ${dados.numero}   •   Jogo criado por Petrick Brayan`, largura / 2, 1598);
   }
 
   function zeroEsquerda(valor) {
@@ -427,12 +552,13 @@ const Certificado = (() => {
     return Object.assign({}, dados, {
       dataTexto: `${agora.getDate()} de ${meses[agora.getMonth()]} de ${agora.getFullYear()}`,
       horaTexto: `${zeroEsquerda(agora.getHours())}:${zeroEsquerda(agora.getMinutes())}`,
-      numero: `BM-${agora.getFullYear()}${zeroEsquerda(agora.getMonth() + 1)}${zeroEsquerda(agora.getDate())}-${zeroEsquerda(agora.getHours())}${zeroEsquerda(agora.getMinutes())}-M${zeroEsquerda(dados.numeroMesa)}`
+      numero: `BM-${agora.getFullYear()}${zeroEsquerda(agora.getMonth() + 1)}${zeroEsquerda(agora.getDate())}-${zeroEsquerda(agora.getHours())}${zeroEsquerda(agora.getMinutes())}${dados.exemplo ? "" : `-M${zeroEsquerda(dados.numeroMesa)}`}`
     });
   }
 
   function gerarCanvas(dadosBrutos) {
     const dados = prepararDados(dadosBrutos);
+    const p = normalizarPersonalizacao(dadosBrutos.personalizacao || Armazenamento.carregar(CONFIGURACAO.chaveCertificado));
     const tela = document.createElement("canvas");
     tela.width = largura;
     tela.height = altura;
@@ -440,11 +566,11 @@ const Certificado = (() => {
     desenharFundo(c);
     desenharMarcaDagua(c);
     desenharMoldura(c);
-    desenharCabecalho(c);
-    desenharFaixa(c, "CERTIFICADO DE MESA CAMPEÃ");
-    desenharCorpo(c, dados);
-    desenharAssinaturas(c, dados);
-    desenharRodape(c, dados);
+    desenharCabecalho(c, p);
+    desenharFaixa(c, textoDaFaixa(dados, p));
+    desenharCorpo(c, dados, p);
+    desenharAssinaturas(c, dados, p);
+    desenharRodape(c, dados, p);
     return tela;
   }
 
@@ -529,9 +655,9 @@ const Certificado = (() => {
   }
 
   function nomeDoArquivo(dados, extensao) {
-    const limpo = dados.mesa.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+    const limpo = String(dados.exemplo ? "modelo" : dados.mesa).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
     return `certificado-${limpo || "mesa"}.${extensao}`;
   }
 
-  return { gerarCanvas, jpegEmBytes, montarPdf, baixarArquivo, dataUrlEmBlob, nomeDoArquivo };
+  return { padroes, normalizarPersonalizacao, carregarPersonalizacao, salvarPersonalizacao, restaurarPersonalizacao, gerarCanvas, jpegEmBytes, montarPdf, baixarArquivo, dataUrlEmBlob, nomeDoArquivo };
 })();

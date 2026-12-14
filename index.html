@@ -282,12 +282,13 @@
 
   <section id="preparacao" class="sobreposicao sobreposicao-centro" role="dialog" aria-modal="true" hidden>
     <h2>Preparar o evento</h2>
-    <p class="pergunta-dispositivo">Faça isto uma vez, antes de os convidados chegarem. Siga a ordem 1, 2, 3 e 4.</p>
+    <p class="pergunta-dispositivo">Faça isto uma vez, antes de os convidados chegarem. Siga a ordem 1, 2, 3 e 4. O 5 é opcional.</p>
     <div class="cartoes-dispositivo cartoes-preparacao">
       <button id="botaoCartaoMesas" class="cartao-dispositivo" type="button"><span class="passo-preparacao">1</span><strong>Nomes das mesas</strong><span>Dê identidade e cor a cada mesa</span><small id="statusMesas" class="status-preparacao"></small></button>
       <button id="botaoCartaoMusicas" class="cartao-dispositivo" type="button"><span class="passo-preparacao">2</span><strong>Editar músicas</strong><span>Ordem, pontos, dica e especiais</span><small id="statusMusicas" class="status-preparacao"></small></button>
       <button id="botaoCartaoChecklist" class="cartao-dispositivo" type="button"><span class="passo-preparacao">3</span><strong>Testar tudo</strong><span>Som, tela cheia e cada áudio</span><small id="statusChecklist" class="status-preparacao"></small></button>
       <button id="botaoCartaoOffline" class="cartao-dispositivo" type="button"><span class="passo-preparacao">4</span><strong>Usar sem internet</strong><span id="situacaoOffline">Verificando…</span></button>
+      <button id="botaoCartaoCertificado" class="cartao-dispositivo" type="button"><span class="passo-preparacao">5</span><strong>Certificado</strong><span>Texto, nome e assinaturas (opcional)</span></button>
     </div>
     <button id="botaoAtualizarJogo" class="botao-grande" type="button">Atualizar o jogo (limpar versão antiga)</button>
   </section>
@@ -370,6 +371,34 @@
       <button id="botaoBaixarImagem" class="botao-controle" type="button">Baixar imagem</button>
     </div>
     <p class="aviso-lista">Se a impressora não abrir, baixe o PDF e imprima depois por outro aparelho.</p>
+    <details id="personalizarCertificado" class="personalizar-certificado">
+      <summary>Personalizar o texto, o nome e as assinaturas</summary>
+      <div class="campos-certificado">
+        <label class="campo-certificado"><span>Título do certificado</span><input id="campoCertFaixa" type="text" autocomplete="off" maxlength="60" placeholder="CERTIFICADO DE MESA CAMPEÃ"></label>
+        <label class="campo-certificado"><span>Linha abaixo do título (nome do evento)</span><input id="campoCertSubtitulo" type="text" autocomplete="off" maxlength="50" placeholder="ANOS DOURADOS"></label>
+        <label class="campo-certificado"><span>Frase de abertura</span><input id="campoCertAbertura" type="text" autocomplete="off" maxlength="80" placeholder="Conferimos, com muito orgulho, à"></label>
+        <label class="campo-certificado"><span>Nome de quem recebe (vazio usa o nome da mesa)</span><input id="campoCertNome" type="text" autocomplete="off" maxlength="60" placeholder="Ex.: CAMPEÃO"></label>
+        <label class="campo-certificado campo-certificado--marcar"><input id="caixaCertEmBranco" type="checkbox"><span>Deixar o nome em branco, para escrever à mão</span></label>
+        <label class="campo-certificado campo-certificado--largo"><span>Mensagem (opcional). Pode usar {posicao}, {pontos}, {mesas} e {mesa}</span><textarea id="campoCertMensagem" rows="3" maxlength="260" placeholder="Vazio usa o texto padrão"></textarea></label>
+        <label class="campo-certificado"><span>Data do evento (vazio usa a data de hoje)</span><input id="campoCertData" type="text" autocomplete="off" maxlength="60" placeholder="Ex.: 20 de dezembro de 2026"></label>
+        <label class="campo-certificado"><span>Assinatura da esquerda: cargo</span><input id="campoCertCargoEsq" type="text" autocomplete="off" maxlength="50" list="cargosAssinatura"></label>
+        <label class="campo-certificado"><span>Assinatura da esquerda: nome</span><input id="campoCertNomeEsq" type="text" autocomplete="off" maxlength="40"></label>
+        <label class="campo-certificado"><span>Assinatura da direita: cargo</span><input id="campoCertCargoDir" type="text" autocomplete="off" maxlength="50" list="cargosAssinatura"></label>
+        <label class="campo-certificado"><span>Assinatura da direita: nome</span><input id="campoCertNomeDir" type="text" autocomplete="off" maxlength="40"></label>
+        <label class="campo-certificado campo-certificado--marcar"><input id="caixaCertPodio" type="checkbox"><span>Gerar também o 2º e o 3º lugar</span></label>
+        <datalist id="cargosAssinatura">
+          <option value="Apresentador(a) do evento"></option>
+          <option value="Responsável pela festa"></option>
+          <option value="Organizador(a) do evento"></option>
+          <option value="Coordenação do evento"></option>
+          <option value="Diretoria"></option>
+          <option value="Presidente da associação"></option>
+          <option value="Mestre de cerimônias"></option>
+          <option value="Equipe Bingo Musical"></option>
+        </datalist>
+        <button id="botaoRestaurarCertificado" class="botao-controle" type="button">Voltar ao texto original</button>
+      </div>
+    </details>
     <div id="certificados" class="certificados"></div>
   </section>
 

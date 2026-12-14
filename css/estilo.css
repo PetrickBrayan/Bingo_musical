@@ -1816,6 +1816,79 @@ select {
   text-align: left;
 }
 
+.personalizar-certificado {
+  margin: calc(var(--u) * 1) 0;
+  max-width: calc(var(--u) * 80);
+  text-align: left;
+}
+
+.personalizar-certificado summary {
+  cursor: pointer;
+  color: var(--ouro);
+  font-weight: 800;
+  font-size: calc(var(--u) * 1.7);
+  min-height: 44px;
+}
+
+.campos-certificado {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-gap: calc(var(--u) * 0.8);
+  margin-top: calc(var(--u) * 0.8);
+}
+
+.campo-certificado {
+  display: block;
+  color: var(--creme-suave);
+  font-size: calc(var(--u) * 1.4);
+}
+
+.campo-certificado span {
+  display: block;
+  margin-bottom: calc(var(--u) * 0.3);
+}
+
+.campo-certificado input[type="text"],
+.campo-certificado textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.campo-certificado textarea {
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 0.9);
+  border-radius: calc(var(--u) * 0.8);
+  border: 1px solid var(--linha);
+  background: var(--fundo-elevado);
+  color: var(--creme);
+  font: inherit;
+  font-size: max(16px, calc(var(--u) * 1.6));
+}
+
+.campo-certificado--largo {
+  grid-column: 1 / -1;
+}
+
+.campo-certificado--marcar {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+}
+
+.campo-certificado--marcar span {
+  margin: 0 0 0 calc(var(--u) * 0.8);
+}
+
+.campo-certificado--marcar input {
+  width: max(24px, calc(var(--u) * 2.2));
+  height: max(24px, calc(var(--u) * 2.2));
+  min-height: 0;
+}
+
+@media (max-width: 700px) {
+  .campos-certificado { grid-template-columns: 1fr; }
+}
+
 .certificados {
   margin-top: calc(var(--u) * 1.2);
 }

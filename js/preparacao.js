@@ -19,6 +19,22 @@ const Preparacao = (() => {
   const areaColarNomes = pegar("areaColarNomes");
   const campoColarNomes = pegar("campoColarNomes");
   const certificados = pegar("certificados");
+  const sobreposicaoCertificado = pegar("certificado");
+  const detalhesCertificado = pegar("personalizarCertificado");
+  const camposCertificado = {
+    faixa: pegar("campoCertFaixa"),
+    subtitulo: pegar("campoCertSubtitulo"),
+    abertura: pegar("campoCertAbertura"),
+    nome: pegar("campoCertNome"),
+    nomeEmBranco: pegar("caixaCertEmBranco"),
+    mensagem: pegar("campoCertMensagem"),
+    data: pegar("campoCertData"),
+    cargoEsquerda: pegar("campoCertCargoEsq"),
+    nomeEsquerda: pegar("campoCertNomeEsq"),
+    cargoDireita: pegar("campoCertCargoDir"),
+    nomeDireita: pegar("campoCertNomeDir"),
+    podio: pegar("caixaCertPodio")
+  };
   const relatorios = pegar("relatorios");
 
   let rascunho = [];
@@ -655,36 +671,101 @@ const Preparacao = (() => {
   }
 
   let certificadosGerados = [];
+  let temporizadorCertificado = null;
+  let modeloDeCertificado = false;
+
+  function preencherFormularioDoCertificado(personalizacao) {
+    Object.keys(camposCertificado).forEach((campo) => {
+      const elemento = camposCertificado[campo];
+      if (typeof personalizacao[campo] === "boolean") {
+        elemento.checked = personalizacao[campo];
+      } else {
+        elemento.value = personalizacao[campo];
+      }
+    });
+  }
+
+  function lerFormularioDoCertificado() {
+    const lido = {};
+    Object.keys(camposCertificado).forEach((campo) => {
+      const elemento = camposCertificado[campo];
+      lido[campo] = typeof Certificado.padroes[campo] === "boolean" ? elemento.checked : elemento.value;
+    });
+    return lido;
+  }
+
+  function montarDadosDosCertificados(personalizacao) {
+    const classificacao = Placar.classificacao();
+    const limite = personalizacao.podio ? 3 : 1;
+    const premiadas = classificacao.filter((item) => item.posicao <= limite && item.pontos > 0);
+    const momento = new Date();
+    if (modeloDeCertificado || premiadas.length === 0) {
+      return [{ mesa: "", numeroMesa: 0, pontos: 0, posicao: 1, totalMesas: CONFIGURACAO.quantidadeMesas, trofeus: [], momento, exemplo: true, personalizacao }];
+    }
+    const trofeus = Trofeus.calcular(Placar.exportar().historico, CONFIGURACAO.quantidadeMesas);
+    return premiadas.map((item) => ({
+      mesa: Mesas.rotulo(item.mesa),
+      numeroMesa: item.mesa,
+      pontos: item.pontos,
+      posicao: item.posicao,
+      totalMesas: CONFIGURACAO.quantidadeMesas,
+      trofeus: trofeus.filter((trofeu) => trofeu.mesas.indexOf(item.mesa) !== -1).map((trofeu) => trofeu.titulo),
+      momento,
+      personalizacao
+    }));
+  }
+
+  function renderizarCertificados() {
+    const personalizacao = Certificado.carregarPersonalizacao();
+    certificadosGerados = montarDadosDosCertificados(personalizacao).map((dados) => ({
+      dados,
+      jpeg: Certificado.jpegEmBytes(Certificado.gerarCanvas(dados))
+    }));
+    limpar(certificados);
+    certificadosGerados.forEach((certificado) => {
+      const imagem = criar("img", "certificado-imagem");
+      imagem.alt = certificado.dados.exemplo ? "Modelo de certificado" : `Certificado de ${certificado.dados.posicao}º lugar: ${certificado.dados.mesa}`;
+      imagem.src = certificado.jpeg.dataUrl;
+      certificados.appendChild(imagem);
+    });
+  }
+
+  function aoEditarCertificado() {
+    Certificado.salvarPersonalizacao(lerFormularioDoCertificado());
+    clearTimeout(temporizadorCertificado);
+    temporizadorCertificado = setTimeout(renderizarCertificados, 450);
+  }
+
+  function restaurarCertificado() {
+    preencherFormularioDoCertificado(Certificado.restaurarPersonalizacao());
+    renderizarCertificados();
+    Tela.mostrarAviso("Certificado voltou ao texto original");
+  }
+
+  function abrirCertificadoGerado(origemDoPreparo) {
+    modeloDeCertificado = origemDoPreparo;
+    if (origemDoPreparo) {
+      sobreposicaoCertificado.dataset.pai = "preparacao";
+    } else {
+      delete sobreposicaoCertificado.dataset.pai;
+    }
+    preencherFormularioDoCertificado(Certificado.carregarPersonalizacao());
+    detalhesCertificado.open = origemDoPreparo;
+    renderizarCertificados();
+    Tela.abrirSobreposicao("certificado");
+  }
 
   function abrirCertificado() {
-    const classificacao = Placar.classificacao();
-    const campeas = classificacao.filter((item) => item.posicao === 1 && item.pontos > 0);
+    const campeas = Placar.classificacao().filter((item) => item.posicao === 1 && item.pontos > 0);
     if (campeas.length === 0) {
       Tela.mostrarAviso("Ainda não há mesa campeã");
       return;
     }
-    const trofeus = Trofeus.calcular(Placar.exportar().historico, CONFIGURACAO.quantidadeMesas);
-    const momento = new Date();
-    certificadosGerados = campeas.map((item) => {
-      const dados = {
-        mesa: Mesas.rotulo(item.mesa),
-        numeroMesa: item.mesa,
-        pontos: item.pontos,
-        posicao: 1,
-        totalMesas: CONFIGURACAO.quantidadeMesas,
-        trofeus: trofeus.filter((trofeu) => trofeu.mesas.indexOf(item.mesa) !== -1).map((trofeu) => trofeu.titulo),
-        momento
-      };
-      return { dados, jpeg: Certificado.jpegEmBytes(Certificado.gerarCanvas(dados)) };
-    });
-    limpar(certificados);
-    certificadosGerados.forEach((certificado) => {
-      const imagem = criar("img", "certificado-imagem");
-      imagem.alt = `Certificado de mesa campeã: ${certificado.dados.mesa}`;
-      imagem.src = certificado.jpeg.dataUrl;
-      certificados.appendChild(imagem);
-    });
-    Tela.abrirSobreposicao("certificado");
+    abrirCertificadoGerado(false);
+  }
+
+  function abrirModeloDeCertificado() {
+    abrirCertificadoGerado(true);
   }
 
   let paginasDoRelatorio = [];
@@ -835,6 +916,11 @@ const Preparacao = (() => {
     aoClicar("botaoBaixarPdf", baixarPdf);
     aoClicar("botaoBaixarImagem", baixarImagem);
     aoClicar("botaoCertificado", abrirCertificado);
+    aoClicar("botaoCartaoCertificado", abrirModeloDeCertificado);
+    aoClicar("botaoRestaurarCertificado", restaurarCertificado);
+    Object.keys(camposCertificado).forEach((campo) => {
+      camposCertificado[campo].addEventListener(typeof Certificado.padroes[campo] === "boolean" ? "change" : "input", aoEditarCertificado);
+    });
     aoClicar("botaoRelatorio", abrirRelatorio);
     aoClicar("botaoImprimirRelatorio", imprimirRelatorio);
     aoClicar("botaoBaixarRelatorioPdf", baixarRelatorioPdf);
@@ -846,5 +932,5 @@ const Preparacao = (() => {
 
   iniciar();
 
-  return { alternar, abrirIntervalo, abrirCertificado, abrirRelatorio, testarAudios };
+  return { alternar, abrirIntervalo, abrirCertificado, abrirModeloDeCertificado, abrirRelatorio, testarAudios };
 })();
