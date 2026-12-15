@@ -374,6 +374,14 @@
     <details id="personalizarCertificado" class="personalizar-certificado">
       <summary>Personalizar o texto, o nome e as assinaturas</summary>
       <div class="campos-certificado">
+        <label class="campo-certificado"><span>Modelo do certificado</span>
+          <select id="campoCertModelo">
+            <option value="classico">Clássico Anos Dourados (bordô e ouro)</option>
+            <option value="azul">Azul Real (azul e ouro)</option>
+            <option value="verde">Verde Festa (verde e ouro)</option>
+            <option value="moderno">Moderno Limpo (grafite e laranja)</option>
+          </select>
+        </label>
         <label class="campo-certificado"><span>Título do certificado</span><input id="campoCertFaixa" type="text" autocomplete="off" maxlength="60" placeholder="CERTIFICADO DE MESA CAMPEÃ"></label>
         <label class="campo-certificado"><span>Linha abaixo do título (nome do evento)</span><input id="campoCertSubtitulo" type="text" autocomplete="off" maxlength="50" placeholder="ANOS DOURADOS"></label>
         <label class="campo-certificado"><span>Frase de abertura</span><input id="campoCertAbertura" type="text" autocomplete="off" maxlength="80" placeholder="Conferimos, com muito orgulho, à"></label>
@@ -386,6 +394,24 @@
         <label class="campo-certificado"><span>Assinatura da direita: cargo</span><input id="campoCertCargoDir" type="text" autocomplete="off" maxlength="50" list="cargosAssinatura"></label>
         <label class="campo-certificado"><span>Assinatura da direita: nome</span><input id="campoCertNomeDir" type="text" autocomplete="off" maxlength="40"></label>
         <label class="campo-certificado campo-certificado--marcar"><input id="caixaCertPodio" type="checkbox"><span>Gerar também o 2º e o 3º lugar</span></label>
+        <label class="campo-certificado"><span>Logo ou brasão da entidade (imagem)</span><input id="campoCertLogo" type="file" accept="image/*"></label>
+        <label class="campo-certificado"><span>Onde fica o logo</span>
+          <select id="campoCertLogoPosicao">
+            <option value="esquerda">Canto esquerdo</option>
+            <option value="direita">Canto direito</option>
+            <option value="ambos">Os dois cantos</option>
+            <option value="centro">No centro (no lugar do emblema)</option>
+          </select>
+        </label>
+        <p id="statusLogo" class="status-logo">Nenhum logo escolhido.</p>
+        <button id="botaoRemoverLogo" class="botao-controle" type="button" hidden>Remover o logo</button>
+        <fieldset class="campo-certificado campo-certificado--largo grupo-trofeus">
+          <legend>Troféus que aparecem no certificado</legend>
+          <label class="opcao-trofeu"><input type="checkbox" data-trofeu="Ouvido de Ouro" checked><span>Ouvido de Ouro</span></label>
+          <label class="opcao-trofeu"><input type="checkbox" data-trofeu="Coragem" checked><span>Coragem</span></label>
+          <label class="opcao-trofeu"><input type="checkbox" data-trofeu="Virada do Jogo" checked><span>Virada do Jogo</span></label>
+          <label class="opcao-trofeu"><input type="checkbox" data-trofeu="Azarão" checked><span>Azarão</span></label>
+        </fieldset>
         <datalist id="cargosAssinatura">
           <option value="Apresentador(a) do evento"></option>
           <option value="Responsável pela festa"></option>
@@ -399,6 +425,7 @@
         <button id="botaoRestaurarCertificado" class="botao-controle" type="button">Voltar ao texto original</button>
       </div>
     </details>
+    <p id="resumoCertificados" class="resumo-editor" role="status"></p>
     <div id="certificados" class="certificados"></div>
   </section>
 

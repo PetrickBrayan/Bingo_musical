@@ -33,8 +33,14 @@ const Preparacao = (() => {
     nomeEsquerda: pegar("campoCertNomeEsq"),
     cargoDireita: pegar("campoCertCargoDir"),
     nomeDireita: pegar("campoCertNomeDir"),
-    podio: pegar("caixaCertPodio")
+    podio: pegar("caixaCertPodio"),
+    modelo: pegar("campoCertModelo"),
+    logoPosicao: pegar("campoCertLogoPosicao")
   };
+  const campoLogoCertificado = pegar("campoCertLogo");
+  const statusLogo = pegar("statusLogo");
+  const botaoRemoverLogo = pegar("botaoRemoverLogo");
+  const resumoCertificados = pegar("resumoCertificados");
   const relatorios = pegar("relatorios");
 
   let rascunho = [];
@@ -674,6 +680,10 @@ const Preparacao = (() => {
   let temporizadorCertificado = null;
   let modeloDeCertificado = false;
 
+  function caixasDeTrofeus() {
+    return Array.prototype.slice.call(document.querySelectorAll("[data-trofeu]"));
+  }
+
   function preencherFormularioDoCertificado(personalizacao) {
     Object.keys(camposCertificado).forEach((campo) => {
       const elemento = camposCertificado[campo];
@@ -683,6 +693,10 @@ const Preparacao = (() => {
         elemento.value = personalizacao[campo];
       }
     });
+    caixasDeTrofeus().forEach((caixa) => {
+      caixa.checked = personalizacao.trofeusEscondidos.indexOf(caixa.getAttribute("data-trofeu")) === -1;
+    });
+    atualizarStatusDoLogo();
   }
 
   function lerFormularioDoCertificado() {
@@ -691,7 +705,14 @@ const Preparacao = (() => {
       const elemento = camposCertificado[campo];
       lido[campo] = typeof Certificado.padroes[campo] === "boolean" ? elemento.checked : elemento.value;
     });
+    lido.trofeusEscondidos = caixasDeTrofeus().filter((caixa) => !caixa.checked).map((caixa) => caixa.getAttribute("data-trofeu"));
     return lido;
+  }
+
+  function atualizarStatusDoLogo() {
+    const existe = Certificado.temLogo();
+    statusLogo.textContent = existe ? "Logo salvo neste aparelho." : "Nenhum logo escolhido.";
+    botaoRemoverLogo.hidden = !existe;
   }
 
   function montarDadosDosCertificados(personalizacao) {
@@ -700,7 +721,11 @@ const Preparacao = (() => {
     const premiadas = classificacao.filter((item) => item.posicao <= limite && item.pontos > 0);
     const momento = new Date();
     if (modeloDeCertificado || premiadas.length === 0) {
-      return [{ mesa: "", numeroMesa: 0, pontos: 0, posicao: 1, totalMesas: CONFIGURACAO.quantidadeMesas, trofeus: [], momento, exemplo: true, personalizacao }];
+      const modelos = [];
+      for (let posicao = 1; posicao <= limite; posicao++) {
+        modelos.push({ mesa: "", numeroMesa: 0, pontos: 0, posicao, totalMesas: CONFIGURACAO.quantidadeMesas, trofeus: [], momento, exemplo: true, personalizacao });
+      }
+      return modelos;
     }
     const trofeus = Trofeus.calcular(Placar.exportar().historico, CONFIGURACAO.quantidadeMesas);
     return premiadas.map((item) => ({
@@ -715,18 +740,38 @@ const Preparacao = (() => {
     }));
   }
 
+  function textoDoResumoDosCertificados(personalizacao) {
+    const quantidade = certificadosGerados.length;
+    if (certificadosGerados[0] && certificadosGerados[0].dados.exemplo) {
+      return quantidade === 1 ? "Modelo em branco pronto (1º lugar)." : `${quantidade} modelos em branco prontos: 1º, 2º e 3º lugar.`;
+    }
+    const nomes = certificadosGerados.map((certificado) => `${certificado.dados.posicao}º ${certificado.dados.mesa}`).join(" • ");
+    const aviso = personalizacao.podio && quantidade === 1 ? " Só uma mesa pontuou, por isso não há 2º e 3º lugar." : "";
+    return `${quantidade} ${quantidade === 1 ? "certificado pronto" : "certificados prontos"}: ${nomes}.${aviso}`;
+  }
+
+  let contadorDeRenderizacao = 0;
+
   function renderizarCertificados() {
-    const personalizacao = Certificado.carregarPersonalizacao();
-    certificadosGerados = montarDadosDosCertificados(personalizacao).map((dados) => ({
-      dados,
-      jpeg: Certificado.jpegEmBytes(Certificado.gerarCanvas(dados))
-    }));
-    limpar(certificados);
-    certificadosGerados.forEach((certificado) => {
-      const imagem = criar("img", "certificado-imagem");
-      imagem.alt = certificado.dados.exemplo ? "Modelo de certificado" : `Certificado de ${certificado.dados.posicao}º lugar: ${certificado.dados.mesa}`;
-      imagem.src = certificado.jpeg.dataUrl;
-      certificados.appendChild(imagem);
+    contadorDeRenderizacao += 1;
+    const minhaVez = contadorDeRenderizacao;
+    return Certificado.carregarLogo().then(() => {
+      if (minhaVez !== contadorDeRenderizacao) {
+        return;
+      }
+      const personalizacao = Certificado.carregarPersonalizacao();
+      certificadosGerados = montarDadosDosCertificados(personalizacao).map((dados) => ({
+        dados,
+        jpeg: Certificado.jpegEmBytes(Certificado.gerarCanvas(dados))
+      }));
+      limpar(certificados);
+      certificadosGerados.forEach((certificado) => {
+        const imagem = criar("img", "certificado-imagem");
+        imagem.alt = certificado.dados.exemplo ? `Modelo de certificado do ${certificado.dados.posicao}º lugar` : `Certificado de ${certificado.dados.posicao}º lugar: ${certificado.dados.mesa}`;
+        imagem.src = certificado.jpeg.dataUrl;
+        certificados.appendChild(imagem);
+      });
+      resumoCertificados.textContent = textoDoResumoDosCertificados(personalizacao);
     });
   }
 
@@ -734,6 +779,30 @@ const Preparacao = (() => {
     Certificado.salvarPersonalizacao(lerFormularioDoCertificado());
     clearTimeout(temporizadorCertificado);
     temporizadorCertificado = setTimeout(renderizarCertificados, 450);
+  }
+
+  function escolherLogo() {
+    const arquivo = campoLogoCertificado.files && campoLogoCertificado.files[0];
+    if (!arquivo) {
+      return;
+    }
+    Certificado.processarLogo(arquivo)
+      .then(() => {
+        atualizarStatusDoLogo();
+        Tela.mostrarAviso("Logo adicionado ao certificado");
+        return renderizarCertificados();
+      })
+      .catch((erro) => {
+        Tela.mostrarAviso(erro && erro.message === "espaco" ? "Sem espaço para guardar o logo. Use uma imagem menor" : "Não consegui usar esse arquivo. Escolha uma imagem (PNG ou JPG)");
+      });
+    campoLogoCertificado.value = "";
+  }
+
+  function removerLogoDoCertificado() {
+    Certificado.removerLogo();
+    atualizarStatusDoLogo();
+    renderizarCertificados();
+    Tela.mostrarAviso("Logo removido");
   }
 
   function restaurarCertificado() {
@@ -919,8 +988,13 @@ const Preparacao = (() => {
     aoClicar("botaoCartaoCertificado", abrirModeloDeCertificado);
     aoClicar("botaoRestaurarCertificado", restaurarCertificado);
     Object.keys(camposCertificado).forEach((campo) => {
-      camposCertificado[campo].addEventListener(typeof Certificado.padroes[campo] === "boolean" ? "change" : "input", aoEditarCertificado);
+      const elemento = camposCertificado[campo];
+      const evento = typeof Certificado.padroes[campo] === "boolean" || elemento.tagName === "SELECT" ? "change" : "input";
+      elemento.addEventListener(evento, aoEditarCertificado);
     });
+    caixasDeTrofeus().forEach((caixa) => caixa.addEventListener("change", aoEditarCertificado));
+    campoLogoCertificado.addEventListener("change", escolherLogo);
+    aoClicar("botaoRemoverLogo", removerLogoDoCertificado);
     aoClicar("botaoRelatorio", abrirRelatorio);
     aoClicar("botaoImprimirRelatorio", imprimirRelatorio);
     aoClicar("botaoBaixarRelatorioPdf", baixarRelatorioPdf);

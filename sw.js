@@ -1,4 +1,4 @@
-const VERSAO = "2026.12.13-1";
+const VERSAO = "2026.12.15-1";
 const CACHE_APP = "bingo-app-" + VERSAO;
 const CACHE_AUDIOS = "bingo-audios-v1";
 const ARQUIVOS_DO_APP = [

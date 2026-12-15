@@ -1,11 +1,51 @@
 const Certificado = (() => {
   const largura = 2480;
   const altura = 1754;
-  const ouroEscuro = "#8a5f0e";
-  const ouroClaro = "#f6d98a";
-  const vinho = "#7a1f35";
-  const marrom = "#3a2210";
   const serifa = "Georgia, 'Times New Roman', serif";
+
+  const modelos = {
+    classico: {
+      nome: "Clássico Anos Dourados",
+      estrutura: "ornamentada",
+      ouroEscuro: "#8a5f0e", ouroClaro: "#f6d98a", ouroMedio: "#d9a93a", linhaRgb: "184, 137, 42",
+      acento: "#7a1f35", acentoRgb: "122, 31, 53", texto: "#3a2210",
+      papelCentro: "#fffbf0", papelBorda: "#f1ddb2",
+      faixaClara: "#a22a47", faixaEscura: "#5e1226", faixaCauda: "#4e0f22", emblemaEscuro: "#2a0b14",
+      textoFaixa: "#fff3d6", assinatura: "#1f3a6b", rodape: "#6b4a2a"
+    },
+    azul: {
+      nome: "Azul Real",
+      estrutura: "ornamentada",
+      ouroEscuro: "#8a5f0e", ouroClaro: "#f6d98a", ouroMedio: "#d9a93a", linhaRgb: "184, 137, 42",
+      acento: "#1f3a6b", acentoRgb: "31, 58, 107", texto: "#1b2538",
+      papelCentro: "#fbfdff", papelBorda: "#d6e4f5",
+      faixaClara: "#2f58a0", faixaEscura: "#14305e", faixaCauda: "#0d2142", emblemaEscuro: "#0b1730",
+      textoFaixa: "#fff7e0", assinatura: "#7a1f35", rodape: "#4a5a75"
+    },
+    verde: {
+      nome: "Verde Festa",
+      estrutura: "ornamentada",
+      ouroEscuro: "#8a5f0e", ouroClaro: "#f6d98a", ouroMedio: "#d9a93a", linhaRgb: "184, 137, 42",
+      acento: "#1f5a3a", acentoRgb: "31, 90, 58", texto: "#1f2a1a",
+      papelCentro: "#fbfff3", papelBorda: "#e0edc4",
+      faixaClara: "#2f7d4f", faixaEscura: "#174a2d", faixaCauda: "#0f3320", emblemaEscuro: "#0c2616",
+      textoFaixa: "#fff7e0", assinatura: "#7a1f35", rodape: "#4d5a2e"
+    },
+    moderno: {
+      nome: "Moderno Limpo",
+      estrutura: "limpa",
+      ouroEscuro: "#c2410c", ouroClaro: "#fdba74", ouroMedio: "#f97316", linhaRgb: "249, 115, 22",
+      acento: "#1f2937", acentoRgb: "31, 41, 55", texto: "#111827",
+      papelCentro: "#ffffff", papelBorda: "#f1f3f6",
+      faixaClara: "#374151", faixaEscura: "#111827", faixaCauda: "#111827", emblemaEscuro: "#111827",
+      textoFaixa: "#ffffff", assinatura: "#c2410c", rodape: "#6b7280"
+    }
+  };
+  let cor = modelos.classico;
+  let estruturaLimpa = false;
+  let logoImagem = null;
+  const trofeusDisponiveis = ["Ouvido de Ouro", "Coragem", "Virada do Jogo", "Azarão"];
+  const posicoesDoLogo = ["esquerda", "direita", "ambos", "centro"];
 
   const padroes = {
     faixa: "CERTIFICADO DE MESA CAMPEÃ",
@@ -19,7 +59,10 @@ const Certificado = (() => {
     nomeEsquerda: "",
     cargoDireita: "Equipe Bingo Musical",
     nomeDireita: "Bingo Musical",
-    podio: false
+    podio: false,
+    modelo: "classico",
+    logoPosicao: "esquerda",
+    trofeusEscondidos: []
   };
   const limitesDeTexto = { faixa: 60, subtitulo: 50, abertura: 80, nome: 60, mensagem: 260, data: 60, cargoEsquerda: 50, nomeEsquerda: 40, cargoDireita: 50, nomeDireita: 40 };
 
@@ -27,6 +70,18 @@ const Certificado = (() => {
     const origem = bruta && typeof bruta === "object" ? bruta : {};
     const resultado = {};
     Object.keys(padroes).forEach((campo) => {
+      if (campo === "modelo") {
+        resultado.modelo = modelos[origem.modelo] ? origem.modelo : padroes.modelo;
+        return;
+      }
+      if (campo === "logoPosicao") {
+        resultado.logoPosicao = posicoesDoLogo.indexOf(origem.logoPosicao) !== -1 ? origem.logoPosicao : padroes.logoPosicao;
+        return;
+      }
+      if (campo === "trofeusEscondidos") {
+        resultado.trofeusEscondidos = Array.isArray(origem.trofeusEscondidos) ? origem.trofeusEscondidos.filter((titulo) => trofeusDisponiveis.indexOf(titulo) !== -1) : [];
+        return;
+      }
       if (typeof padroes[campo] === "boolean") {
         resultado[campo] = typeof origem[campo] === "boolean" ? origem[campo] : padroes[campo];
         return;
@@ -52,6 +107,89 @@ const Certificado = (() => {
   function restaurarPersonalizacao() {
     Armazenamento.limpar(CONFIGURACAO.chaveCertificado);
     return normalizarPersonalizacao(null);
+  }
+
+  function carregarLogo() {
+    const dataUrl = Armazenamento.carregar(CONFIGURACAO.chaveLogoCertificado);
+    if (typeof dataUrl !== "string" || dataUrl.indexOf("data:image/") !== 0) {
+      logoImagem = null;
+      return Promise.resolve(null);
+    }
+    return new Promise((resolver) => {
+      const imagem = new Image();
+      imagem.onload = () => {
+        logoImagem = imagem;
+        resolver(imagem);
+      };
+      imagem.onerror = () => {
+        logoImagem = null;
+        resolver(null);
+      };
+      imagem.src = dataUrl;
+    });
+  }
+
+  function temLogo() {
+    return typeof Armazenamento.carregar(CONFIGURACAO.chaveLogoCertificado) === "string";
+  }
+
+  function removerLogo() {
+    Armazenamento.limpar(CONFIGURACAO.chaveLogoCertificado);
+    logoImagem = null;
+  }
+
+  function processarLogo(arquivo) {
+    return new Promise((resolver, rejeitar) => {
+      if (!arquivo || String(arquivo.type).indexOf("image/") !== 0) {
+        rejeitar(new Error("formato"));
+        return;
+      }
+      const leitor = new FileReader();
+      leitor.onerror = () => rejeitar(new Error("leitura"));
+      leitor.onload = () => {
+        const imagem = new Image();
+        imagem.onerror = () => rejeitar(new Error("imagem"));
+        imagem.onload = () => {
+          const maximo = 520;
+          const escala = Math.min(1, maximo / Math.max(imagem.width || maximo, imagem.height || maximo));
+          const tela = document.createElement("canvas");
+          tela.width = Math.max(1, Math.round((imagem.width || maximo) * escala));
+          tela.height = Math.max(1, Math.round((imagem.height || maximo) * escala));
+          tela.getContext("2d").drawImage(imagem, 0, 0, tela.width, tela.height);
+          const dataUrl = tela.toDataURL("image/png");
+          Armazenamento.salvar(CONFIGURACAO.chaveLogoCertificado, dataUrl);
+          if (!temLogo()) {
+            rejeitar(new Error("espaco"));
+            return;
+          }
+          carregarLogo().then(resolver);
+        };
+        imagem.src = leitor.result;
+      };
+      leitor.readAsDataURL(arquivo);
+    });
+  }
+
+  function desenharLogo(c, posicao) {
+    if (!logoImagem || !logoImagem.width) {
+      return;
+    }
+    const encaixar = (centroX, centroY, larguraMaxima, alturaMaxima) => {
+      const escala = Math.min(larguraMaxima / logoImagem.width, alturaMaxima / logoImagem.height);
+      const larguraFinal = logoImagem.width * escala;
+      const alturaFinal = logoImagem.height * escala;
+      c.drawImage(logoImagem, centroX - larguraFinal / 2, centroY - alturaFinal / 2, larguraFinal, alturaFinal);
+    };
+    if (posicao === "centro") {
+      encaixar(largura / 2, 225, 400, 250);
+      return;
+    }
+    if (posicao === "esquerda" || posicao === "ambos") {
+      encaixar(520, 270, 300, 220);
+    }
+    if (posicao === "direita" || posicao === "ambos") {
+      encaixar(largura - 520, 270, 300, 220);
+    }
   }
 
   function larguraEspacada(contexto, texto, espaco) {
@@ -119,19 +257,22 @@ const Certificado = (() => {
 
   function degradeOuro(contexto, x0, y0, x1, y1) {
     const degrade = contexto.createLinearGradient(x0, y0, x1, y1);
-    degrade.addColorStop(0, ouroEscuro);
-    degrade.addColorStop(0.35, ouroClaro);
-    degrade.addColorStop(0.55, "#d9a93a");
-    degrade.addColorStop(1, ouroEscuro);
+    degrade.addColorStop(0, cor.ouroEscuro);
+    degrade.addColorStop(0.35, cor.ouroClaro);
+    degrade.addColorStop(0.55, cor.ouroMedio);
+    degrade.addColorStop(1, cor.ouroEscuro);
     return degrade;
   }
 
   function desenharFundo(c) {
     const papel = c.createRadialGradient(largura / 2, altura / 2, 120, largura / 2, altura / 2, largura * 0.72);
-    papel.addColorStop(0, "#fffbf0");
-    papel.addColorStop(1, "#f1ddb2");
+    papel.addColorStop(0, cor.papelCentro);
+    papel.addColorStop(1, cor.papelBorda);
     c.fillStyle = papel;
     c.fillRect(0, 0, largura, altura);
+    if (estruturaLimpa) {
+      return;
+    }
 
     c.lineWidth = 2;
     for (let i = 0; i < 70; i++) {
@@ -144,12 +285,15 @@ const Certificado = (() => {
           c.lineTo(x, y);
         }
       }
-      c.strokeStyle = "rgba(184, 137, 42, 0.07)";
+      c.strokeStyle = `rgba(${cor.linhaRgb}, 0.07)`;
       c.stroke();
     }
   }
 
   function desenharMarcaDagua(c) {
+    if (estruturaLimpa) {
+      return;
+    }
     c.save();
     c.beginPath();
     c.rect(120, 120, largura - 240, altura - 240);
@@ -159,23 +303,23 @@ const Certificado = (() => {
     for (let raio = 560; raio > 190; raio -= 14) {
       c.beginPath();
       c.arc(0, 0, raio, 0, Math.PI * 2);
-      c.strokeStyle = "rgba(122, 31, 53, 0.055)";
+      c.strokeStyle = `rgba(${cor.acentoRgb}, 0.055)`;
       c.lineWidth = 4;
       c.stroke();
     }
     c.beginPath();
     c.arc(0, 0, 175, 0, Math.PI * 2);
-    c.fillStyle = "rgba(184, 137, 42, 0.12)";
+    c.fillStyle = `rgba(${cor.linhaRgb}, 0.12)`;
     c.fill();
     c.beginPath();
     c.arc(0, 0, 22, 0, Math.PI * 2);
-    c.fillStyle = "rgba(122, 31, 53, 0.18)";
+    c.fillStyle = `rgba(${cor.acentoRgb}, 0.18)`;
     c.fill();
 
     c.rotate(-0.32);
     c.font = `bold 60px ${serifa}`;
     c.textAlign = "center";
-    c.fillStyle = "rgba(122, 31, 53, 0.04)";
+    c.fillStyle = `rgba(${cor.acentoRgb}, 0.04)`;
     for (let linha = -9; linha <= 9; linha++) {
       textoEspacado(c, "BINGO MUSICAL  ♪  ANOS DOURADOS  ♫  BINGO MUSICAL  ♪  ANOS DOURADOS", 0, linha * 150, 6);
     }
@@ -187,7 +331,7 @@ const Certificado = (() => {
     c.translate(x, y);
     c.rotate(angulo);
     c.font = `bold 12px ${serifa}`;
-    c.fillStyle = "rgba(122, 31, 53, 0.55)";
+    c.fillStyle = `rgba(${cor.acentoRgb}, 0.55)`;
     c.textAlign = "left";
     const frase = "BINGO MUSICAL ANOS DOURADOS ★ ";
     let cursor = 0;
@@ -224,7 +368,7 @@ const Certificado = (() => {
     for (let k = 0; k < 6; k++) {
       c.beginPath();
       c.arc(0, 0, 40 + k * 26, 0, Math.PI / 2);
-      c.strokeStyle = k % 2 === 0 ? degradeOuro(c, 0, 0, 200, 200) : vinho;
+      c.strokeStyle = k % 2 === 0 ? degradeOuro(c, 0, 0, 200, 200) : cor.acento;
       c.lineWidth = k % 2 === 0 ? 6 : 3;
       c.stroke();
     }
@@ -233,19 +377,37 @@ const Certificado = (() => {
       c.beginPath();
       c.moveTo(40 * Math.cos(a), 40 * Math.sin(a));
       c.lineTo(170 * Math.cos(a), 170 * Math.sin(a));
-      c.strokeStyle = "rgba(184, 137, 42, 0.7)";
+      c.strokeStyle = `rgba(${cor.linhaRgb}, 0.7)`;
       c.lineWidth = 2;
       c.stroke();
     }
     c.restore();
   }
 
+  function desenharMolduraLimpa(c) {
+    c.lineJoin = "miter";
+    c.strokeStyle = cor.acento;
+    c.lineWidth = 16;
+    c.strokeRect(60, 60, largura - 120, altura - 120);
+    c.strokeStyle = cor.ouroMedio;
+    c.lineWidth = 4;
+    c.strokeRect(96, 96, largura - 192, altura - 192);
+    [[96, 96], [largura - 96, 96], [largura - 96, altura - 96], [96, altura - 96]].forEach((ponto) => {
+      c.fillStyle = cor.ouroMedio;
+      c.fillRect(ponto[0] - 22, ponto[1] - 22, 44, 44);
+    });
+  }
+
   function desenharMoldura(c) {
+    if (estruturaLimpa) {
+      desenharMolduraLimpa(c);
+      return;
+    }
     c.lineJoin = "round";
     c.strokeStyle = degradeOuro(c, 0, 0, largura, altura);
     c.lineWidth = 24;
     c.strokeRect(46, 46, largura - 92, altura - 92);
-    c.strokeStyle = vinho;
+    c.strokeStyle = cor.acento;
     c.lineWidth = 6;
     c.strokeRect(88, 88, largura - 176, altura - 176);
     c.strokeStyle = degradeOuro(c, 0, 0, largura, altura);
@@ -262,12 +424,27 @@ const Certificado = (() => {
     desenharLeque(c, largura - 104, altura - 104, Math.PI);
     desenharLeque(c, 104, altura - 104, -Math.PI / 2);
     [[104, 104], [largura - 104, 104], [largura - 104, altura - 104], [104, altura - 104]].forEach((ponto) => {
-      estrelaDeOitoPontas(c, ponto[0], ponto[1], 34, vinho);
+      estrelaDeOitoPontas(c, ponto[0], ponto[1], 34, cor.acento);
     });
   }
 
-  function desenharCabecalho(c, p) {
-    const cx = largura / 2;
+  function desenharEmblemaLimpo(c, cx) {
+    c.beginPath();
+    c.arc(cx, 250, 105, 0, Math.PI * 2);
+    c.fillStyle = cor.acento;
+    c.fill();
+    c.beginPath();
+    c.arc(cx, 250, 88, 0, Math.PI * 2);
+    c.strokeStyle = cor.ouroMedio;
+    c.lineWidth = 5;
+    c.stroke();
+    c.fillStyle = cor.textoFaixa;
+    c.textAlign = "center";
+    c.font = `bold 110px ${serifa}`;
+    c.fillText("♫", cx, 288);
+  }
+
+  function desenharEmblema(c, cx) {
     for (let i = 0; i <= 28; i++) {
       const a = Math.PI + (Math.PI * i) / 28;
       c.beginPath();
@@ -279,21 +456,35 @@ const Certificado = (() => {
     }
     c.beginPath();
     c.arc(cx, 330, 135, Math.PI, 0);
-    c.fillStyle = vinho;
+    c.fillStyle = cor.acento;
     c.fill();
     c.beginPath();
     c.arc(cx, 330, 100, Math.PI, 0);
-    c.fillStyle = "#2a0b14";
+    c.fillStyle = cor.emblemaEscuro;
     c.fill();
     c.beginPath();
     c.arc(cx, 330, 34, Math.PI, 0);
-    c.fillStyle = ouroClaro;
+    c.fillStyle = cor.ouroClaro;
     c.fill();
-    c.fillStyle = vinho;
+    c.fillStyle = cor.acento;
     c.font = `bold 84px ${serifa}`;
     c.textAlign = "center";
     c.fillText("♪", cx - 420, 300);
     c.fillText("♫", cx + 420, 300);
+  }
+
+  function desenharCabecalho(c, p) {
+    const cx = largura / 2;
+    if (p.logoPosicao === "centro" && logoImagem) {
+      desenharLogo(c, "centro");
+    } else if (estruturaLimpa) {
+      desenharEmblemaLimpo(c, cx);
+    } else {
+      desenharEmblema(c, cx);
+    }
+    if (p.logoPosicao !== "centro") {
+      desenharLogo(c, p.logoPosicao);
+    }
 
     c.font = `bold 128px ${serifa}`;
     c.fillStyle = degradeOuro(c, cx - 600, 390, cx + 600, 470);
@@ -303,7 +494,7 @@ const Certificado = (() => {
     textoEspacado(c, "BINGO MUSICAL", cx, 470, 18);
     c.shadowColor = "transparent";
     c.font = `bold 46px ${serifa}`;
-    c.fillStyle = vinho;
+    c.fillStyle = cor.acento;
     if (p.subtitulo.trim()) {
       const espacoDoSubtitulo = ajustarFonteEspacada(c, p.subtitulo.toUpperCase(), "bold", 46, 30, 860);
       textoEspacado(c, p.subtitulo.toUpperCase(), cx, 530, espacoDoSubtitulo);
@@ -316,7 +507,7 @@ const Certificado = (() => {
       c.strokeStyle = degradeOuro(c, cx - 900, 0, cx + 900, 0);
       c.lineWidth = 4;
       c.stroke();
-      estrelaDeOitoPontas(c, cx + lado * 500, 515, 16, vinho);
+      estrelaDeOitoPontas(c, cx + lado * 500, 515, 16, cor.acento);
     });
   }
 
@@ -324,6 +515,16 @@ const Certificado = (() => {
     const cx = largura / 2;
     const y = 590;
     const meia = 860;
+    if (estruturaLimpa) {
+      c.fillStyle = cor.acento;
+      c.fillRect(cx - meia, y, meia * 2, 130);
+      c.fillStyle = cor.ouroMedio;
+      c.fillRect(cx - meia, y + 130, meia * 2, 10);
+      const espacoLimpo = ajustarFonteEspacada(c, texto, "bold", 68, 9, meia * 2 - 160);
+      c.fillStyle = cor.textoFaixa;
+      textoEspacado(c, texto, cx, y + 88, espacoLimpo);
+      return;
+    }
     c.beginPath();
     c.moveTo(cx - meia - 90, y + 50);
     c.lineTo(cx - meia + 30, y + 50);
@@ -331,7 +532,7 @@ const Certificado = (() => {
     c.lineTo(cx - meia - 90, y + 150);
     c.lineTo(cx - meia - 30, y + 100);
     c.closePath();
-    c.fillStyle = "#4e0f22";
+    c.fillStyle = cor.faixaCauda;
     c.fill();
     c.beginPath();
     c.moveTo(cx + meia + 90, y + 50);
@@ -342,15 +543,15 @@ const Certificado = (() => {
     c.closePath();
     c.fill();
     const degrade = c.createLinearGradient(0, y, 0, y + 130);
-    degrade.addColorStop(0, "#a22a47");
-    degrade.addColorStop(1, "#5e1226");
+    degrade.addColorStop(0, cor.faixaClara);
+    degrade.addColorStop(1, cor.faixaEscura);
     c.fillStyle = degrade;
     c.fillRect(cx - meia, y, meia * 2, 130);
-    c.strokeStyle = ouroClaro;
+    c.strokeStyle = cor.ouroClaro;
     c.lineWidth = 4;
     c.strokeRect(cx - meia + 12, y + 12, meia * 2 - 24, 106);
     const espacoDaFaixa = ajustarFonteEspacada(c, texto, "bold", 68, 9, meia * 2 - 160);
-    c.fillStyle = "#fff3d6";
+    c.fillStyle = cor.textoFaixa;
     c.shadowColor = "rgba(0, 0, 0, 0.45)";
     c.shadowBlur = 4;
     c.shadowOffsetY = 3;
@@ -371,7 +572,7 @@ const Certificado = (() => {
       c.rotate(-0.9 + i * 0.1);
       c.beginPath();
       c.ellipse(0, 0, 34, 12, 0, 0, Math.PI * 2);
-      c.fillStyle = i % 2 === 0 ? "rgba(98, 130, 54, 0.85)" : "rgba(184, 137, 42, 0.85)";
+      c.fillStyle = i % 2 === 0 ? "rgba(98, 130, 54, 0.85)" : `rgba(${cor.linhaRgb}, 0.85)`;
       c.fill();
       c.restore();
     }
@@ -390,13 +591,13 @@ const Certificado = (() => {
   function desenharCorpo(c, dados, p) {
     const cx = largura / 2;
     c.textAlign = "center";
-    c.fillStyle = marrom;
+    c.fillStyle = cor.texto;
     c.font = `italic 54px ${serifa}`;
     if (p.abertura.trim()) {
       c.fillText(p.abertura, cx, 830);
     }
 
-    c.fillStyle = vinho;
+    c.fillStyle = cor.acento;
     const nomeEscolhido = p.nome.trim() || dados.mesa;
     const emBranco = p.nomeEmBranco || !nomeEscolhido;
     let larguraNome = 900;
@@ -404,13 +605,13 @@ const Certificado = (() => {
       c.beginPath();
       c.moveTo(cx - 650, 985);
       c.lineTo(cx + 650, 985);
-      c.strokeStyle = marrom;
+      c.strokeStyle = cor.texto;
       c.lineWidth = 3;
       c.stroke();
       larguraNome = 1300;
     } else {
       larguraNome = ajustarFonte(c, nomeEscolhido, 168, 1500);
-      c.shadowColor = "rgba(184, 137, 42, 0.45)";
+      c.shadowColor = `rgba(${cor.linhaRgb}, 0.45)`;
       c.shadowBlur = 8;
       c.shadowOffsetY = 4;
       c.fillText(nomeEscolhido, cx, 990);
@@ -418,8 +619,8 @@ const Certificado = (() => {
     }
 
     const limite = Math.min(larguraNome / 2 + 80, 1000);
-    estrelaDeOitoPontas(c, cx - limite, 950, 26, ouroEscuro);
-    estrelaDeOitoPontas(c, cx + limite, 950, 26, ouroEscuro);
+    estrelaDeOitoPontas(c, cx - limite, 950, 26, cor.ouroEscuro);
+    estrelaDeOitoPontas(c, cx + limite, 950, 26, cor.ouroEscuro);
 
     c.beginPath();
     c.moveTo(cx - 640, 1030);
@@ -429,9 +630,9 @@ const Certificado = (() => {
     c.strokeStyle = degradeOuro(c, cx - 640, 0, cx + 640, 0);
     c.lineWidth = 5;
     c.stroke();
-    estrelaDeOitoPontas(c, cx, 1030, 20, vinho);
+    estrelaDeOitoPontas(c, cx, 1030, 20, cor.acento);
 
-    c.fillStyle = marrom;
+    c.fillStyle = cor.texto;
     c.font = `46px ${serifa}`;
     linhasDaMensagem(dados, p).forEach((linha, indice) => {
       let tamanho = 46;
@@ -442,10 +643,11 @@ const Certificado = (() => {
       c.fillText(linha, cx, 1110 + indice * 65);
     });
 
-    if (dados.trofeus.length > 0 && !dados.exemplo) {
+    const trofeusVisiveis = dados.trofeus.filter((titulo) => p.trofeusEscondidos.indexOf(titulo) === -1);
+    if (trofeusVisiveis.length > 0 && !dados.exemplo) {
       c.font = `italic bold 44px ${serifa}`;
-      c.fillStyle = ouroEscuro;
-      c.fillText(`🏆 ${dados.trofeus.join("  •  ")}`, cx, 1232);
+      c.fillStyle = cor.ouroEscuro;
+      c.fillText(`🏆 ${trofeusVisiveis.join("  •  ")}`, cx, 1232);
     }
   }
 
@@ -461,7 +663,7 @@ const Certificado = (() => {
       c.lineTo(lado * 40, 205);
       c.lineTo(lado * 4, 80);
       c.closePath();
-      c.fillStyle = lado < 0 ? "#a22a47" : "#7a1f35";
+      c.fillStyle = lado < 0 ? cor.faixaClara : cor.acento;
       c.fill();
     });
     c.beginPath();
@@ -483,16 +685,16 @@ const Certificado = (() => {
     c.shadowColor = "transparent";
     c.beginPath();
     c.arc(0, 0, 100, 0, Math.PI * 2);
-    c.strokeStyle = vinho;
+    c.strokeStyle = cor.acento;
     c.lineWidth = 6;
     c.stroke();
     c.beginPath();
     c.arc(0, 0, 90, 0, Math.PI * 2);
-    c.strokeStyle = "rgba(122, 31, 53, 0.55)";
+    c.strokeStyle = `rgba(${cor.acentoRgb}, 0.55)`;
     c.lineWidth = 2;
     c.stroke();
     c.textAlign = "center";
-    c.fillStyle = vinho;
+    c.fillStyle = cor.acento;
     c.font = `bold 108px ${serifa}`;
     c.fillText(`${posicao || 1}º`, 0, 22);
     c.font = `bold 28px ${serifa}`;
@@ -506,7 +708,7 @@ const Certificado = (() => {
     const y = 1500;
     const esquerda = 640;
     const direita = largura - 640;
-    c.strokeStyle = marrom;
+    c.strokeStyle = cor.texto;
     c.lineWidth = 3;
     [esquerda, direita].forEach((centro) => {
       c.beginPath();
@@ -515,7 +717,7 @@ const Certificado = (() => {
       c.stroke();
     });
     c.textAlign = "center";
-    c.fillStyle = marrom;
+    c.fillStyle = cor.texto;
     c.font = `34px ${serifa}`;
     c.fillText(p.cargoEsquerda, esquerda, y + 50);
     c.fillText(p.cargoDireita, direita, y + 50);
@@ -524,19 +726,19 @@ const Certificado = (() => {
         return;
       }
       ajustarCursiva(c, assinatura[1], 92, 520);
-      c.fillStyle = "#1f3a6b";
+      c.fillStyle = cor.assinatura;
       c.save();
       c.translate(assinatura[0], y - 24);
       c.rotate(-0.04);
       c.fillText(assinatura[1], 0, 0);
       c.restore();
     });
-    desenharSelo(c, largura / 2, 1395, dados.exemplo ? 1 : dados.posicao);
+    desenharSelo(c, largura / 2, 1395, dados.posicao);
   }
 
   function desenharRodape(c, dados, p) {
     c.textAlign = "center";
-    c.fillStyle = "#6b4a2a";
+    c.fillStyle = cor.rodape;
     c.font = `32px ${serifa}`;
     const inicioDoRodape = p.data.trim() ? p.data.trim() : `Emitido em ${dados.dataTexto}, às ${dados.horaTexto}`;
     c.fillText(`${inicioDoRodape}   •   Certificado nº ${dados.numero}   •   Jogo criado por Petrick Brayan`, largura / 2, 1598);
@@ -552,13 +754,15 @@ const Certificado = (() => {
     return Object.assign({}, dados, {
       dataTexto: `${agora.getDate()} de ${meses[agora.getMonth()]} de ${agora.getFullYear()}`,
       horaTexto: `${zeroEsquerda(agora.getHours())}:${zeroEsquerda(agora.getMinutes())}`,
-      numero: `BM-${agora.getFullYear()}${zeroEsquerda(agora.getMonth() + 1)}${zeroEsquerda(agora.getDate())}-${zeroEsquerda(agora.getHours())}${zeroEsquerda(agora.getMinutes())}${dados.exemplo ? "" : `-M${zeroEsquerda(dados.numeroMesa)}`}`
+      numero: `BM-${agora.getFullYear()}${zeroEsquerda(agora.getMonth() + 1)}${zeroEsquerda(agora.getDate())}-${zeroEsquerda(agora.getHours())}${zeroEsquerda(agora.getMinutes())}${dados.exemplo ? (dados.posicao > 1 ? `-P${dados.posicao}` : "") : `-M${zeroEsquerda(dados.numeroMesa)}`}`
     });
   }
 
   function gerarCanvas(dadosBrutos) {
     const dados = prepararDados(dadosBrutos);
     const p = normalizarPersonalizacao(dadosBrutos.personalizacao || Armazenamento.carregar(CONFIGURACAO.chaveCertificado));
+    cor = modelos[p.modelo] || modelos.classico;
+    estruturaLimpa = cor.estrutura === "limpa";
     const tela = document.createElement("canvas");
     tela.width = largura;
     tela.height = altura;
@@ -656,8 +860,9 @@ const Certificado = (() => {
 
   function nomeDoArquivo(dados, extensao) {
     const limpo = String(dados.exemplo ? "modelo" : dados.mesa).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
-    return `certificado-${limpo || "mesa"}.${extensao}`;
+    const sufixo = dados.exemplo && dados.posicao > 1 ? `-${dados.posicao}-lugar` : "";
+    return `certificado-${limpo || "mesa"}${sufixo}.${extensao}`;
   }
 
-  return { padroes, normalizarPersonalizacao, carregarPersonalizacao, salvarPersonalizacao, restaurarPersonalizacao, gerarCanvas, jpegEmBytes, montarPdf, baixarArquivo, dataUrlEmBlob, nomeDoArquivo };
+  return { padroes, modelos, trofeusDisponiveis, posicoesDoLogo, carregarLogo, temLogo, removerLogo, processarLogo, normalizarPersonalizacao, carregarPersonalizacao, salvarPersonalizacao, restaurarPersonalizacao, gerarCanvas, jpegEmBytes, montarPdf, baixarArquivo, dataUrlEmBlob, nomeDoArquivo };
 })();

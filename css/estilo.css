@@ -1864,6 +1864,52 @@ select {
   font-size: max(16px, calc(var(--u) * 1.6));
 }
 
+.campo-certificado select {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  border-radius: calc(var(--u) * 0.8);
+  border: 1px solid var(--linha);
+  background: var(--fundo-elevado);
+  color: var(--creme);
+  font: inherit;
+  font-size: max(16px, calc(var(--u) * 1.6));
+}
+
+.status-logo {
+  margin: 0;
+  color: var(--creme-suave);
+  font-size: calc(var(--u) * 1.4);
+  -webkit-align-self: center;
+  align-self: center;
+}
+
+.grupo-trofeus {
+  border: 1px solid var(--linha);
+  border-radius: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1);
+  margin: 0;
+}
+
+.grupo-trofeus legend {
+  padding: 0 calc(var(--u) * 0.5);
+}
+
+.opcao-trofeu {
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  -webkit-align-items: center;
+  align-items: center;
+  margin: calc(var(--u) * 0.3) calc(var(--u) * 1.4) calc(var(--u) * 0.3) 0;
+  min-height: 44px;
+}
+
+.opcao-trofeu input {
+  width: max(24px, calc(var(--u) * 2.2));
+  height: max(24px, calc(var(--u) * 2.2));
+  margin: 0 calc(var(--u) * 0.6) 0 0;
+}
+
 .campo-certificado--largo {
   grid-column: 1 / -1;
 }
