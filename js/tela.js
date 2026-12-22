@@ -119,10 +119,11 @@ const Tela = (() => {
   const checklist = pegar("checklist");
   const intervalo = pegar("intervalo");
   const certificado = pegar("certificado");
+  const licenca = pegar("licenca");
   const relatorio = pegar("relatorio");
 
-  const sobreposicoes = [placar, listaDeMusicas, guia, menuAcoes, ajuda, confirmacao, avisoLista, preparacao, editorMesas, editorMusicas, checklist, intervalo, certificado, relatorio];
-  const sobreposicoesComBotaoFechar = [placar, listaDeMusicas, guia, ajuda, preparacao, editorMesas, editorMusicas, checklist, intervalo, certificado, relatorio];
+  const sobreposicoes = [placar, listaDeMusicas, guia, menuAcoes, ajuda, confirmacao, avisoLista, preparacao, editorMesas, editorMusicas, checklist, intervalo, licenca, certificado, relatorio];
+  const sobreposicoesComBotaoFechar = [placar, listaDeMusicas, guia, ajuda, preparacao, editorMesas, editorMusicas, checklist, intervalo, licenca, certificado, relatorio];
   let temporizadorAnuncio = null;
   let temporizadorEntrada = null;
 

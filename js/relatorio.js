@@ -108,6 +108,9 @@ const Relatorio = (() => {
     c.textBaseline = "middle";
     c.fillText("♪", largura / 2, altura / 2 + 40);
     c.restore();
+    if (typeof Licenca !== "undefined") {
+      Licenca.desenharMarcaDeDemonstracao(c, largura, altura);
+    }
     c.strokeStyle = ouro;
     c.lineWidth = 8;
     c.strokeRect(50, 50, largura - 100, altura - 100);

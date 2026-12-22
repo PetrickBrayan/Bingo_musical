@@ -1469,8 +1469,25 @@ const Jogo = (() => {
     }
   }
 
+  function aoMudarLicenca() {
+    const quantidadeAnterior = CONFIGURACAO.quantidadeMesas;
+    Catalogo.reaplicarLimites();
+    Ajustes.aplicarQuantidadeMesas(CONFIGURACAO.quantidadeMesas);
+    if (estado !== "boasvindas" && estado !== "inicio") {
+      return;
+    }
+    if (quantidadeAnterior !== CONFIGURACAO.quantidadeMesas) {
+      reiniciarRegrasDoJogo();
+      Tela.montarGradeMesas(escolherMesa);
+    }
+    renderizar();
+  }
+
   function iniciarAplicacao() {
     Ajustes.carregar();
+    Ajustes.aplicarQuantidadeMesas(CONFIGURACAO.quantidadeMesas);
+    Licenca.aoMudar(aoMudarLicenca);
+    Licenca.verificarRevogadas();
     if (Catalogo.foiAtualizadaPeloArquivo()) {
       Tela.mostrarAviso("A lista de músicas foi atualizada com a versão mais nova do jogo");
     }

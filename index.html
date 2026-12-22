@@ -276,6 +276,7 @@
         <button id="botaoMenu" class="botao-toque botao-toque--secundario" type="button">Menu</button>
       </nav>
       <p class="creditos"><span class="creditos__nota" aria-hidden="true">♪</span> Jogo criado por <strong>Petrick Brayan</strong> <span class="creditos__nota" aria-hidden="true">♪</span></p>
+      <button id="botaoSeloLicenca" class="selo-licenca" type="button" hidden></button>
     </footer>
 
   </main>
@@ -289,6 +290,7 @@
       <button id="botaoCartaoChecklist" class="cartao-dispositivo" type="button"><span class="passo-preparacao">3</span><strong>Testar tudo</strong><span>Som, tela cheia e cada áudio</span><small id="statusChecklist" class="status-preparacao"></small></button>
       <button id="botaoCartaoOffline" class="cartao-dispositivo" type="button"><span class="passo-preparacao">4</span><strong>Usar sem internet</strong><span id="situacaoOffline">Verificando…</span></button>
       <button id="botaoCartaoCertificado" class="cartao-dispositivo" type="button"><span class="passo-preparacao">5</span><strong>Certificado</strong><span>Texto, nome e assinaturas (opcional)</span></button>
+      <button id="botaoCartaoLicenca" class="cartao-dispositivo" type="button"><span class="passo-preparacao">★</span><strong>Licença</strong><span id="statusLicenca">Ativar e ver a situação</span></button>
     </div>
     <button id="botaoAtualizarJogo" class="botao-grande" type="button">Atualizar o jogo (limpar versão antiga)</button>
   </section>
@@ -361,6 +363,39 @@
     </div>
     <p class="pergunta-dispositivo">Classificação até agora</p>
     <ol id="listaIntervalo" class="lista-placar lista-intervalo"></ol>
+  </section>
+
+  <section id="licenca" class="sobreposicao" role="dialog" aria-modal="true" aria-labelledby="tituloLicenca" hidden>
+    <h2 id="tituloLicenca">Licença de uso</h2>
+    <p id="estadoLicenca" class="estado-licenca" role="status"></p>
+    <dl id="dadosLicenca" class="dados-licenca"></dl>
+    <div class="campos-certificado campos-licenca">
+      <label class="campo-certificado campo-certificado--largo"><span>Código da licença (começa com BM1.)</span><textarea id="campoCodigoLicenca" rows="4" autocomplete="off" spellcheck="false" placeholder="Cole aqui o código que você recebeu"></textarea></label>
+      <label class="campo-certificado campo-certificado--largo"><span>Ou escolha o arquivo da licença (.lic)</span><input id="campoArquivoLicenca" type="file" accept=".lic,.txt"></label>
+      <details id="termosLicenca" class="personalizar-certificado campo-certificado--largo">
+        <summary>Ler os termos de licença de uso</summary>
+        <h3>Resumo dos termos de licença de uso</h3>
+        <ol class="termos-licenca">
+          <li><strong>O que é:</strong> a licença é um direito de usar o Bingo Musical, não de comprá-lo. O jogo, o código e a marca continuam sendo do responsável pelo jogo.</li>
+          <li><strong>Uso permitido:</strong> realizar o evento descrito na licença, dentro do prazo e do limite de mesas indicados.</li>
+          <li><strong>Proibido:</strong> copiar, revender, sublicenciar, alugar a terceiros, compartilhar o código da licença, remover os créditos ou tentar burlar o controle de licenças.</li>
+          <li><strong>Licença gratuita, de teste ou de parceria:</strong> vale só para o evento e o prazo informados, e pode ser cancelada se houver uso fora do combinado.</li>
+          <li><strong>Licença paga:</strong> vale depois da confirmação do pagamento combinado. Pagamento não confirmado ou estornado permite o cancelamento.</li>
+          <li><strong>Modo demonstração:</strong> sem licença válida o jogo funciona com limites (poucas mesas e músicas) e marca de demonstração nos certificados e relatórios.</li>
+          <li><strong>Músicas e direitos autorais:</strong> quem realiza o evento é responsável por ter as autorizações exigidas para executar música em público (por exemplo, no Brasil, junto ao ECAD, quando for o caso).</li>
+          <li><strong>Dados:</strong> o jogo funciona no próprio aparelho e não envia nomes de mesas, pontuação nem a licença para nenhum servidor. Os dados ficam guardados só no navegador.</li>
+          <li><strong>Garantia:</strong> o jogo é fornecido como está. Recomenda-se testar tudo antes do evento. O responsável não responde por falhas de aparelhos, internet, som ou projetor do local.</li>
+          <li><strong>Cancelamento:</strong> a licença pode ser cancelada em caso de descumprimento destes termos. Uma licença cancelada volta ao modo demonstração.</li>
+          <li><strong>Texto completo:</strong> o documento "Termos de Licença de Uso" entregue junto com a licença vale em caso de diferença.</li>
+        </ol>
+      </details>
+      <label class="campo-certificado campo-certificado--marcar campo-certificado--largo"><input id="caixaTermosLicenca" type="checkbox"><span>Li e aceito os termos de licença de uso</span></label>
+    </div>
+    <div class="botoes-lista">
+      <button id="botaoAtivarLicenca" class="botao-controle botao-controle--destaque" type="button">Ativar licença</button>
+      <button id="botaoRemoverLicenca" class="botao-controle" type="button" hidden>Remover licença deste aparelho</button>
+    </div>
+    <p id="mensagemLicenca" class="aviso-lista" role="alert"></p>
   </section>
 
   <section id="certificado" class="sobreposicao" role="dialog" aria-modal="true" hidden>
@@ -818,8 +853,11 @@
   <audio id="reprodutor" preload="auto"></audio>
 
   <script src="js/configuracao.js"></script>
+  <script src="js/chave-publica.js"></script>
+  <script src="js/vendor/nacl-fast.min.js"></script>
   <script src="js/musicas.js"></script>
   <script src="js/armazenamento.js"></script>
+  <script src="js/licenca.js"></script>
   <script src="js/dicas.js"></script>
   <script src="js/catalogo.js"></script>
   <script src="js/ajustes.js"></script>
@@ -835,6 +873,7 @@
   <script src="js/offline.js"></script>
   <script src="js/tela.js"></script>
   <script src="js/preparacao.js"></script>
+  <script src="js/tela-licenca.js"></script>
   <script src="js/jogo.js"></script>
   <script src="js/principal.js"></script>
 </body>

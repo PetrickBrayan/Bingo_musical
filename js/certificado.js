@@ -775,6 +775,9 @@ const Certificado = (() => {
     desenharCorpo(c, dados, p);
     desenharAssinaturas(c, dados, p);
     desenharRodape(c, dados, p);
+    if (typeof Licenca !== "undefined") {
+      Licenca.desenharMarcaDeDemonstracao(c, largura, altura);
+    }
     return tela;
   }
 

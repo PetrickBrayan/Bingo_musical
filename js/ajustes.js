@@ -4,7 +4,8 @@ const Ajustes = (() => {
     if (!Number.isFinite(inteiro)) {
       return CONFIGURACAO.quantidadeMesas;
     }
-    return Math.min(Math.max(inteiro, CONFIGURACAO.quantidadeMinimaMesas), CONFIGURACAO.quantidadeMaximaMesas);
+    const teto = typeof Licenca !== "undefined" ? Licenca.limites().mesas : CONFIGURACAO.quantidadeMaximaMesas;
+    return Math.min(Math.max(inteiro, CONFIGURACAO.quantidadeMinimaMesas), Math.min(CONFIGURACAO.quantidadeMaximaMesas, teto));
   }
 
   function aplicarQuantidadeMesas(valor) {

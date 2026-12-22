@@ -1,0 +1,1 @@
+const CHAVE_PUBLICA_LICENCA = "";

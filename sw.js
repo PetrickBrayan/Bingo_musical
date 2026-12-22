@@ -1,4 +1,4 @@
-const VERSAO = "2026.12.15-1";
+const VERSAO = "2026.12.20-1";
 const CACHE_APP = "bingo-app-" + VERSAO;
 const CACHE_AUDIOS = "bingo-audios-v1";
 const ARQUIVOS_DO_APP = [
@@ -10,6 +10,9 @@ const ARQUIVOS_DO_APP = [
   "icones/icone-192.png",
   "icones/icone-512.png",
   "js/configuracao.js",
+  "js/chave-publica.js",
+  "js/vendor/nacl-fast.min.js",
+  "js/licenca.js",
   "js/musicas.js",
   "js/armazenamento.js",
   "js/catalogo.js",
@@ -27,6 +30,7 @@ const ARQUIVOS_DO_APP = [
   "js/offline.js",
   "js/tela.js",
   "js/preparacao.js",
+  "js/tela-licenca.js",
   "js/jogo.js",
   "js/principal.js"
 ];

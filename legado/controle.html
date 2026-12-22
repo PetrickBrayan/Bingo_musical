@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel do Apresentador — Bingo Musical</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/controle.css">
+</head>
+<body class="controle">
+  <header class="cabecalho">
+    <div class="cabecalho__titulos">
+      <h1 class="cabecalho__titulo">Painel do Apresentador</h1>
+      <p class="cabecalho__resumo" id="resumoDoJogo">Carregando…</p>
+    </div>
+    <div class="cabecalho__acoes">
+      <button type="button" class="botao" id="botaoAbrirTelao">Abrir telão</button>
+      <button type="button" class="botao botao--perigo" id="botaoReiniciar">Reiniciar jogo</button>
+    </div>
+  </header>
+
+  <main class="painel">
+    <section class="bloco bloco--rodada" aria-labelledby="tituloDaRodada">
+      <h2 class="bloco__titulo" id="tituloDaRodada">Rodada atual</h2>
+      <p class="rodada__fase" id="descricaoDaFase"></p>
+
+      <p class="aviso" id="avisoDeAudio" hidden>
+        Não foi possível tocar o áudio desta música. Confira se o arquivo está na pasta audio/ e se o navegador liberou o som. O cronômetro continua normalmente.
+      </p>
+
+      <div class="rodada__musica">
+        <p class="rodada__rotulo">Resposta (só você vê)</p>
+        <p class="rodada__titulo" id="tituloDaMusicaAtual">—</p>
+        <p class="rodada__detalhes" id="detalhesDaMusicaAtual"></p>
+      </div>
+
+      <p class="rodada__cronometro" id="cronometroDoPainel" aria-label="Segundos restantes">—</p>
+
+      <div class="rodada__julgamento" id="blocoDeJulgamento" hidden>
+        <p class="julgamento__pergunta"><strong id="mesaEmJulgamento">Mesa</strong> respondeu. Está certo?</p>
+        <div class="julgamento__botoes">
+          <button type="button" class="botao botao--sucesso botao--grande" id="botaoAcertou">✔ Acertou (A)</button>
+          <button type="button" class="botao botao--perigo botao--grande" id="botaoErrou">✘ Errou (E)</button>
+          <button type="button" class="botao" id="botaoCancelarResposta">Cancelar (Esc)</button>
+        </div>
+      </div>
+
+      <div class="rodada__acoes">
+        <button type="button" class="botao botao--principal botao--grande" id="botaoAvancar">Começar o jogo</button>
+        <button type="button" class="botao" id="botaoRepetirTrecho">Repetir trecho (←)</button>
+        <button type="button" class="botao" id="botaoRevelar">Revelar resposta (R)</button>
+        <button type="button" class="botao" id="botaoPlacar">Mostrar placar (P)</button>
+      </div>
+
+      <label class="rodada__volume" for="controleDeVolume">
+        <span>Volume</span>
+        <input type="range" id="controleDeVolume" min="0" max="1" step="0.05">
+      </label>
+    </section>
+
+    <section class="bloco bloco--mesas" aria-labelledby="tituloDasMesas">
+      <h2 class="bloco__titulo" id="tituloDasMesas">Mesas <span class="bloco__destaque" id="mesaDigitada"></span></h2>
+      <p class="bloco__apoio">Clique na mesa que levantou a plaquinha ou digite o número dela.</p>
+      <div class="grade-mesas" id="gradeDeMesas"></div>
+
+      <details class="ajuste">
+        <summary class="ajuste__titulo">Ajustar pontuação manualmente</summary>
+        <div class="ajuste__corpo">
+          <label class="ajuste__campo" for="seletorDeMesaParaAjuste">
+            <span>Mesa</span>
+            <select id="seletorDeMesaParaAjuste"></select>
+          </label>
+          <button type="button" class="botao" id="botaoMenosPontos">− pontos</button>
+          <button type="button" class="botao" id="botaoMaisPontos">+ pontos</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="bloco bloco--lista" aria-labelledby="tituloDasMusicas">
+      <h2 class="bloco__titulo" id="tituloDasMusicas">Músicas</h2>
+      <p class="bloco__apoio" id="resumoDosAudios">Verificando os arquivos de áudio…</p>
+      <ol class="lista-musicas" id="listaDeMusicas"></ol>
+    </section>
+  </main>
+
+  <footer class="atalhos">
+    <p><strong>Atalhos:</strong> Espaço, Enter, → ou Page Down avançam · ← repete o trecho · números escolhem a mesa · A acertou · E errou · Esc cancela · R revela · P placar</p>
+  </footer>
+
+  <script src="js/configuracao.js"></script>
+  <script src="js/musicas.js"></script>
+  <script src="js/regras.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/reprodutor.js"></script>
+  <script src="js/controle.js"></script>
+</body>
+</html>

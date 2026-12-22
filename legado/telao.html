@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telão — Bingo Musical</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/telao.css">
+</head>
+<body class="telao" data-fase="abertura">
+  <main class="palco" id="palco">
+
+    <section class="tela tela--duas-colunas" data-tela="abertura">
+      <div class="vinil" aria-hidden="true"><div class="vinil__rotulo"></div></div>
+      <div class="tela__texto">
+        <p class="rotulo" id="descricaoDoEvento"></p>
+        <h1 class="titulo-gigante" id="tituloDoEvento"></h1>
+        <p class="subtitulo-dourado" id="subtituloDoEvento"></p>
+      </div>
+    </section>
+
+    <section class="tela" data-tela="preparada" hidden>
+      <p class="rotulo">Prepare os ouvidos</p>
+      <p class="numero-gigante" id="numeroDaMusicaPreparada"></p>
+      <p class="linha-grande" id="totalDeMusicasPreparada"></p>
+      <p class="selo-pontos" id="pontosDaMusicaPreparada"></p>
+    </section>
+
+    <section class="tela tela--duas-colunas" data-tela="tocando" hidden>
+      <div class="vinil" aria-hidden="true"><div class="vinil__rotulo"></div></div>
+      <div class="tela__texto">
+        <p class="rotulo" id="identificacaoDaRodada"></p>
+        <p class="cronometro" id="cronometroDoTelao"></p>
+        <p class="mensagem-grande" id="mensagemDaRodada"></p>
+        <p class="dica" id="dicaDaMusica"></p>
+        <p class="aviso-mesas" id="mesasForaDaRodada"></p>
+      </div>
+    </section>
+
+    <section class="tela" data-tela="respondendo" hidden>
+      <p class="rotulo">Plaquinha levantada!</p>
+      <p class="numero-gigante numero-gigante--mesa numero-gigante--pulsando" id="mesaRespondendo"></p>
+      <p class="linha-grande">Qual é a música?</p>
+    </section>
+
+    <section class="tela tela--duas-colunas" data-tela="revelada" hidden>
+      <div class="vinil" aria-hidden="true"><div class="vinil__rotulo"></div></div>
+      <div class="tela__texto">
+        <p class="resultado" id="resultadoDaRodada"></p>
+        <h2 class="titulo-musica" id="tituloDaMusicaRevelada"></h2>
+        <p class="interprete" id="interpreteDaMusicaRevelada"></p>
+        <p class="ano" id="anoDaMusicaRevelada"></p>
+      </div>
+    </section>
+
+    <section class="tela tela--placar" data-tela="placar" hidden>
+      <h2 class="titulo-secao">Placar das Mesas</h2>
+      <ol class="placar" id="listaDoPlacar"></ol>
+    </section>
+
+    <section class="tela" data-tela="fim" hidden>
+      <p class="rotulo">Fim de jogo</p>
+      <h2 class="titulo-gigante titulo-gigante--medio" id="tituloDoFim"></h2>
+      <ol class="podio" id="listaDoPodio"></ol>
+    </section>
+
+  </main>
+
+  <script src="js/configuracao.js"></script>
+  <script src="js/musicas.js"></script>
+  <script src="js/regras.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script src="js/telao.js"></script>
+</body>
+</html>

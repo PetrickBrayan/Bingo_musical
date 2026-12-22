@@ -12,7 +12,9 @@ const Catalogo = (() => {
 
   function recalcularJogaveis() {
     const jogaveis = todas.filter((musica) => !indisponiveis[musica.arquivo]);
-    const escolhidas = jogaveis.length > 0 ? jogaveis : todas;
+    const todasEscolhidas = jogaveis.length > 0 ? jogaveis : todas;
+    const limiteDeMusicas = typeof Licenca !== "undefined" ? Licenca.limites().musicas : 0;
+    const escolhidas = limiteDeMusicas > 0 ? todasEscolhidas.slice(0, limiteDeMusicas) : todasEscolhidas;
     MUSICAS.length = 0;
     escolhidas.forEach((musica) => MUSICAS.push(musica));
   }
@@ -203,5 +205,5 @@ const Catalogo = (() => {
 
   carregar();
 
-  return { definirIndisponiveis, quantasIgnoradas, assinaturaDoArquivo, foiAtualizadaPeloArquivo, analisar, gerarCodigo, reconhecerDecada, salvar, restaurarPadrao, copiaAtual, novaMusica, decadas, categorias, especiais };
+  return { reaplicarLimites: recalcularJogaveis, definirIndisponiveis, quantasIgnoradas, assinaturaDoArquivo, foiAtualizadaPeloArquivo, analisar, gerarCodigo, reconhecerDecada, salvar, restaurarPadrao, copiaAtual, novaMusica, decadas, categorias, especiais };
 })();
