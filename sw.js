@@ -1,4 +1,4 @@
-const VERSAO = "2026.12.20-1";
+const VERSAO = "2026.12.23-1";
 const CACHE_APP = "bingo-app-" + VERSAO;
 const CACHE_AUDIOS = "bingo-audios-v1";
 const ARQUIVOS_DO_APP = [
@@ -12,7 +12,11 @@ const ARQUIVOS_DO_APP = [
   "js/configuracao.js",
   "js/chave-publica.js",
   "js/vendor/nacl-fast.min.js",
+  "js/config-firebase.js",
   "js/licenca.js",
+  "js/nuvem.js",
+  "js/pix.js",
+  "js/conta.js",
   "js/musicas.js",
   "js/armazenamento.js",
   "js/catalogo.js",
@@ -31,6 +35,7 @@ const ARQUIVOS_DO_APP = [
   "js/tela.js",
   "js/preparacao.js",
   "js/tela-licenca.js",
+  "js/tela-conta.js",
   "js/jogo.js",
   "js/principal.js"
 ];
@@ -110,6 +115,9 @@ self.addEventListener("message", (evento) => {
 self.addEventListener("fetch", (evento) => {
   const requisicao = evento.request;
   if (requisicao.method !== "GET" || new URL(requisicao.url).origin !== self.location.origin) {
+    return;
+  }
+  if (new URL(requisicao.url).pathname.indexOf("/admin") === 0) {
     return;
   }
   if (new URL(requisicao.url).pathname.indexOf("/audios/") !== -1) {

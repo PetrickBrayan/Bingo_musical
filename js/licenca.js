@@ -3,11 +3,56 @@ const Licenca = (() => {
   const tiposValidos = ["paga", "gratuita", "teste", "parceria", "mestra"];
   const rotulosDosTipos = { paga: "Paga", gratuita: "Gratuita", teste: "Teste", parceria: "Parceria", mestra: "Mestra" };
   let revogadas = [];
+  const estadosLivres = ["boasvindas", "inicio"];
+  const tiposDaConta = { paga: "paga", promocional: "teste", cortesia: "gratuita", mestra: "mestra" };
+  const rotulosDosPlanos = { diario: "Diário", mensal: "Mensal" };
   let situacaoAtual = { modo: "desativado", motivo: "", dados: null };
+  let acessoDaConta = null;
+  let temporizadorDeLimite = null;
   const ouvintes = [];
 
-  function licenciamentoAtivo() {
+  function assinaturaAtiva() {
     return typeof CHAVE_PUBLICA_LICENCA === "string" && CHAVE_PUBLICA_LICENCA.length > 0 && typeof nacl !== "undefined";
+  }
+
+  function contaAtiva() {
+    return typeof CONFIG_FIREBASE === "object" && CONFIG_FIREBASE !== null && CONFIG_FIREBASE.controle === true && typeof CONFIG_FIREBASE.apiKey === "string" && CONFIG_FIREBASE.apiKey.length > 0;
+  }
+
+  function licenciamentoAtivo() {
+    return assinaturaAtiva() || contaAtiva();
+  }
+
+  function jogoLivre() {
+    return typeof document === "undefined" || !document.body || !document.body.dataset.estado || estadosLivres.indexOf(document.body.dataset.estado) !== -1;
+  }
+
+  function dataLocalDeMilissegundos(milissegundos) {
+    return hojeEmTexto(new Date(milissegundos));
+  }
+
+  function avaliarAcessoDaConta(agora) {
+    if (!acessoDaConta || !Number.isFinite(acessoDaConta.validaAte)) {
+      return { valido: false, motivo: "" };
+    }
+    if (Number.isFinite(acessoDaConta.validaDe) && agora < acessoDaConta.validaDe) {
+      return { valido: false, motivo: "aindaNaoValida" };
+    }
+    if (agora > acessoDaConta.validaAte) {
+      return { valido: false, motivo: "acessoVencido" };
+    }
+    const tipo = tiposDaConta[acessoDaConta.tipo] || "paga";
+    const dados = {
+      id: "CONTA",
+      cliente: acessoDaConta.nome || "Minha conta",
+      evento: rotulosDosPlanos[acessoDaConta.plano] ? `Plano ${rotulosDosPlanos[acessoDaConta.plano]}` : rotulosDosTipos[tipo],
+      tipo,
+      validaAte: dataLocalDeMilissegundos(acessoDaConta.validaAte),
+      validaAteMs: acessoDaConta.validaAte,
+      maxMesas: acessoDaConta.maxMesas,
+      origem: "conta"
+    };
+    return { valido: true, motivo: "", dados };
   }
 
   function bytesDeBase64(texto) {
@@ -59,7 +104,7 @@ const Licenca = (() => {
   }
 
   function validarCodigo(codigoBruto, hoje) {
-    if (!licenciamentoAtivo()) {
+    if (!assinaturaAtiva()) {
       return { valida: false, motivo: "desativado", dados: null };
     }
     const codigo = limparCodigo(codigoBruto);
@@ -102,21 +147,65 @@ const Licenca = (() => {
     ouvintes.forEach((ouvinte) => ouvinte(situacaoAtual));
   }
 
+  function agendarLimite() {
+    if (temporizadorDeLimite) {
+      clearTimeout(temporizadorDeLimite);
+      temporizadorDeLimite = null;
+    }
+    if (!acessoDaConta || typeof setTimeout !== "function") {
+      return;
+    }
+    const agora = Date.now();
+    const marcos = [acessoDaConta.validaDe, acessoDaConta.validaAte].filter((marco) => Number.isFinite(marco) && marco > agora);
+    if (!marcos.length) {
+      return;
+    }
+    const espera = Math.min(Math.min.apply(null, marcos) - agora + 500, 2147000000);
+    temporizadorDeLimite = setTimeout(() => aplicarQuandoLivre(() => {
+      carregar();
+      avisarMudanca();
+    }), espera);
+  }
+
+  function aplicarQuandoLivre(acao) {
+    if (jogoLivre()) {
+      acao();
+      return;
+    }
+    setTimeout(() => aplicarQuandoLivre(acao), 15000);
+  }
+
   function carregar() {
     if (!licenciamentoAtivo()) {
       situacaoAtual = { modo: "desativado", motivo: "", dados: null };
       return situacaoAtual;
     }
     const guardado = Armazenamento.carregar(CONFIGURACAO.chaveLicenca);
-    if (typeof guardado !== "string") {
-      situacaoAtual = { modo: "demonstracao", motivo: "semLicenca", dados: null };
+    const assinada = assinaturaAtiva() && typeof guardado === "string" ? validarCodigo(guardado) : null;
+    if (assinada && assinada.valida) {
+      situacaoAtual = { modo: "licenciado", motivo: "", dados: assinada.dados };
       return situacaoAtual;
     }
-    const resultado = validarCodigo(guardado);
-    situacaoAtual = resultado.valida
-      ? { modo: "licenciado", motivo: "", dados: resultado.dados }
-      : { modo: "demonstracao", motivo: resultado.motivo, dados: resultado.dados };
+    const conta = avaliarAcessoDaConta(Date.now());
+    if (conta.valido) {
+      situacaoAtual = { modo: "licenciado", motivo: "", dados: conta.dados };
+      return situacaoAtual;
+    }
+    if (assinada) {
+      situacaoAtual = { modo: "demonstracao", motivo: assinada.motivo, dados: assinada.dados };
+    } else {
+      situacaoAtual = { modo: "demonstracao", motivo: conta.motivo || "semLicenca", dados: null };
+    }
     return situacaoAtual;
+  }
+
+  function definirAcessoDaConta(acesso) {
+    acessoDaConta = acesso && typeof acesso === "object" ? acesso : null;
+    agendarLimite();
+    aplicarQuandoLivre(() => {
+      carregar();
+      avisarMudanca();
+    });
   }
 
   function instalar(codigo) {
@@ -143,6 +232,8 @@ const Licenca = (() => {
   function situacao() {
     const base = Object.assign({ ativo: licenciamentoAtivo(), termosAceitos: termosAceitos() }, situacaoAtual);
     base.diasRestantes = situacaoAtual.dados && situacaoAtual.dados.validaAte ? diasEntre(hojeEmTexto(), situacaoAtual.dados.validaAte) : null;
+    base.horasRestantes = situacaoAtual.dados && situacaoAtual.dados.validaAteMs ? Math.max(0, Math.ceil((situacaoAtual.dados.validaAteMs - Date.now()) / 3600000)) : null;
+    base.porConta = Boolean(situacaoAtual.dados && situacaoAtual.dados.origem === "conta");
     base.rotuloDoTipo = situacaoAtual.dados ? rotulosDosTipos[situacaoAtual.dados.tipo] || "" : "";
     return base;
   }
@@ -177,16 +268,17 @@ const Licenca = (() => {
       assinatura: "Código não reconhecido. Ele não foi emitido pelo responsável pelo jogo.",
       dados: "O código está incompleto ou alterado.",
       expirada: "Essa licença já venceu. Peça uma renovação.",
+      acessoVencido: "O seu acesso venceu. Escolha um plano ou use um código promocional para continuar.",
       revogada: "Essa licença foi cancelada. Fale com o responsável pelo jogo.",
       aindaNaoValida: "Essa licença ainda não começou a valer. Confira a data de início.",
       desativado: "O controle de licenças não está ligado neste jogo.",
-      semLicenca: "Nenhuma licença ativada. O jogo está em modo de demonstração."
+      semLicenca: "Nenhuma licença ou plano ativo. O jogo está em modo de demonstração."
     };
     return mensagens[motivo] || "Não foi possível validar a licença.";
   }
 
   function verificarRevogadas() {
-    if (!licenciamentoAtivo() || typeof fetch !== "function") {
+    if (!assinaturaAtiva() || typeof fetch !== "function") {
       return Promise.resolve();
     }
     return fetch(CONFIGURACAO.arquivoRevogadas, { cache: "no-store" })
@@ -228,5 +320,5 @@ const Licenca = (() => {
 
   carregar();
 
-  return { licenciamentoAtivo, validarCodigo, carregar, instalar, remover, situacao, emDemonstracao, limites, termosAceitos, aceitarTermos, textoDoMotivo, verificarRevogadas, aoMudar, desenharMarcaDeDemonstracao, hojeEmTexto, rotulosDosTipos, tiposValidos };
+  return { licenciamentoAtivo, contaAtiva, assinaturaAtiva, definirAcessoDaConta, validarCodigo, carregar, instalar, remover, situacao, emDemonstracao, limites, termosAceitos, aceitarTermos, textoDoMotivo, verificarRevogadas, aoMudar, desenharMarcaDeDemonstracao, hojeEmTexto, rotulosDosTipos, tiposValidos };
 })();

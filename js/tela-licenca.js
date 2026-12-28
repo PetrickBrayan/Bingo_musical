@@ -61,6 +61,11 @@ const TelaLicenca = (() => {
     }
     seloRodape.hidden = false;
     botaoRemover.hidden = !Boolean(Armazenamento.carregar(CONFIGURACAO.chaveLicenca));
+    if (!Licenca.assinaturaAtiva()) {
+      sobreposicao.setAttribute("data-sem-codigo", "true");
+    } else {
+      sobreposicao.removeAttribute("data-sem-codigo");
+    }
     estado.setAttribute("data-situacao", situacao.modo);
     if (situacao.modo === "licenciado") {
       estado.textContent = `Licença ${situacao.rotuloDoTipo.toLowerCase()} ativa`;
@@ -69,7 +74,7 @@ const TelaLicenca = (() => {
       adicionarLinha("Validade", textoDaValidade(situacao));
       adicionarLinha("Mesas", `até ${Licenca.limites().mesas}`);
       adicionarLinha("Código", situacao.dados.id);
-      seloRodape.textContent = `Licenciado: ${situacao.dados.cliente}`;
+      seloRodape.textContent = situacao.porConta ? "Acesso liberado • minha conta" : `Licenciado: ${situacao.dados.cliente}`;
       statusNoHub.textContent = situacao.diasRestantes !== null && situacao.diasRestantes <= 7 ? `Ativa • vence em ${Math.max(situacao.diasRestantes, 0)} dia(s)` : "Ativa";
     } else {
       estado.textContent = `Modo demonstração: até ${CONFIGURACAO.demonstracao.mesas} mesas e ${CONFIGURACAO.demonstracao.musicas} músicas`;
@@ -77,7 +82,7 @@ const TelaLicenca = (() => {
       if (situacao.dados) {
         adicionarLinha("Licença", situacao.dados.id);
       }
-      seloRodape.textContent = "Demonstração • ativar licença";
+      seloRodape.textContent = Licenca.contaAtiva() ? "Demonstração • entrar ou assinar" : "Demonstração • ativar licença";
       statusNoHub.textContent = "Demonstração";
     }
     seloRodape.setAttribute("data-situacao", situacao.modo);
@@ -134,7 +139,11 @@ const TelaLicenca = (() => {
     atualizar();
   }
 
-  function abrir(origemDoPreparo) {
+  function abrir(origemDoPreparo, direto) {
+    if (!direto && typeof TelaConta !== "undefined" && Conta.disponivel()) {
+      TelaConta.abrir();
+      return;
+    }
     if (origemDoPreparo) {
       sobreposicao.dataset.pai = "preparacao";
     } else {

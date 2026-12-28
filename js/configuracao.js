@@ -1,7 +1,8 @@
 const CONFIGURACAO = {
   chaveLicenca: "bingoMusical.licenca.v1",
+  chaveConta: "bingoMusical.conta.v1",
   chaveTermos: "bingoMusical.termos.v1",
-  versaoDosTermos: "2026-12",
+  versaoDosTermos: "2026-12-22",
   arquivoRevogadas: "licencas-revogadas.json",
   demonstracao: { mesas: 4, musicas: 8 },
   quantidadeMesas: 21,
@@ -45,7 +46,7 @@ const CONFIGURACAO = {
   atrasoAposRespostaMilissegundos: 1300,
   chaveProgresso: "bingoMusical.progresso.v1",
   chaveMesas: "bingoMusical.mesas.v1",
-  versaoDoApp: "2026.12.20-1",
+  versaoDoApp: "2026.12.23-1",
   chaveVersaoApp: "bingoMusical.versaoDoApp.v1",
   chaveValidadoresAudios: "bingoMusical.audios.validadores.v1",
   chaveCertificado: "bingoMusical.certificado.v1",

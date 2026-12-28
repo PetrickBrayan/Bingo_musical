@@ -365,6 +365,122 @@
     <ol id="listaIntervalo" class="lista-placar lista-intervalo"></ol>
   </section>
 
+  <section id="conta" class="sobreposicao" role="dialog" aria-modal="true" aria-labelledby="tituloConta" hidden>
+    <h2 id="tituloConta">Minha conta</h2>
+    <p id="mensagemConta" class="aviso-lista mensagem-conta" role="alert"></p>
+
+    <div id="vistaEntrar" class="vista-conta" hidden>
+      <p class="aviso-lista">Entre para liberar o jogo completo. Sem conta, o jogo funciona em demonstração.</p>
+      <form id="formularioEntrar" class="campos-certificado campos-licenca" novalidate>
+        <label class="campo-certificado campo-certificado--largo"><span>E-mail</span><input id="campoEntrarEmail" type="email" autocomplete="username" maxlength="120" inputmode="email"></label>
+        <label class="campo-certificado campo-certificado--largo"><span>Senha</span><input id="campoEntrarSenha" type="password" autocomplete="current-password" maxlength="100"></label>
+        <button id="botaoEntrar" class="botao-controle botao-controle--destaque campo-certificado--largo" type="submit">Entrar</button>
+      </form>
+      <div class="botoes-lista">
+        <button id="botaoIrParaCadastro" class="botao-controle" type="button">Criar minha conta</button>
+        <button id="botaoIrParaRecuperar" class="botao-controle" type="button">Esqueci a senha</button>
+        <button id="botaoContaLicencaEntrar" class="botao-controle" type="button">Tenho um código de licença</button>
+      </div>
+    </div>
+
+    <div id="vistaCadastro" class="vista-conta" hidden>
+      <p class="aviso-lista">Crie a sua conta para comprar um plano ou usar um código promocional.</p>
+      <form id="formularioCadastro" class="campos-certificado campos-licenca" novalidate>
+        <label class="campo-certificado"><span>Nome completo</span><input id="campoCadastroNome" type="text" autocomplete="name" maxlength="80"></label>
+        <label class="campo-certificado"><span>E-mail</span><input id="campoCadastroEmail" type="email" autocomplete="email" maxlength="120" inputmode="email"></label>
+        <label class="campo-certificado"><span>Telefone com DDD (WhatsApp)</span><input id="campoCadastroTelefone" type="tel" autocomplete="tel" maxlength="20" inputmode="tel"></label>
+        <label class="campo-certificado"><span>Entidade ou grupo (opcional)</span><input id="campoCadastroEntidade" type="text" autocomplete="organization" maxlength="80"></label>
+        <label class="campo-certificado"><span>Senha (mínimo 8 caracteres)</span><input id="campoCadastroSenha" type="password" autocomplete="new-password" maxlength="100"></label>
+        <label class="campo-certificado"><span>Repita a senha</span><input id="campoCadastroConfirmacao" type="password" autocomplete="new-password" maxlength="100"></label>
+        <details id="termosConta" class="personalizar-certificado campo-certificado--largo">
+          <summary>Ler os termos de uso e a política de privacidade</summary>
+          <h3>Termos de uso</h3>
+          <ol class="termos-licenca">
+            <li><strong>Serviço:</strong> o Bingo Musical é um jogo para eventos. O acesso completo é liberado por plano (diário ou mensal) ou por código promocional, e vale para o período contratado.</li>
+            <li><strong>Conta:</strong> é pessoal. Não compartilhe a sua senha nem o seu acesso com terceiros.</li>
+            <li><strong>Pagamento:</strong> feito por Pix. O acesso é liberado depois que o administrador confirma o pagamento. Pagamentos não confirmados ou estornados podem cancelar o acesso.</li>
+            <li><strong>Uso permitido:</strong> realizar eventos e jogos em grupo, de qualquer tamanho. É proibido copiar, revender, alugar a terceiros, remover os créditos ou burlar o controle de acesso.</li>
+            <li><strong>Código promocional:</strong> vale pelo tempo definido pelo administrador, a partir do momento em que é usado. Pode ser cancelado em caso de mau uso.</li>
+            <li><strong>Músicas e direitos autorais:</strong> quem realiza o evento é responsável por ter as autorizações exigidas para tocar música em público (por exemplo, junto ao ECAD, quando for o caso).</li>
+            <li><strong>Garantia:</strong> o jogo é fornecido como está. Teste tudo antes do evento. Não nos responsabilizamos por falhas de internet, som, projetor ou aparelhos do local.</li>
+            <li><strong>Cancelamento:</strong> o administrador pode suspender contas que descumprirem estes termos. Você pode pedir a exclusão da sua conta a qualquer momento.</li>
+          </ol>
+          <h3>Política de privacidade (LGPD)</h3>
+          <ol class="termos-licenca">
+            <li><strong>Dados coletados:</strong> nome, e-mail, telefone, entidade (opcional), pedidos de plano e período de acesso.</li>
+            <li><strong>Para que usamos:</strong> criar a sua conta, liberar o acesso, confirmar pagamentos e dar suporte. Não vendemos nem compartilhamos os seus dados.</li>
+            <li><strong>Onde ficam:</strong> em banco de dados do Google Firebase, com acesso restrito ao administrador e a você. Os nomes de mesas, pontos e certificados do jogo ficam só no seu aparelho.</li>
+            <li><strong>Seus direitos:</strong> pedir acesso, correção ou exclusão dos seus dados, falando com o administrador pelo WhatsApp.</li>
+            <li><strong>Pagamento:</strong> o Pix é feito no aplicativo do seu banco. O jogo não recebe nem guarda dados bancários ou de cartão.</li>
+          </ol>
+        </details>
+        <label class="campo-certificado campo-certificado--marcar campo-certificado--largo"><input id="caixaTermosConta" type="checkbox"><span>Li e aceito os termos de uso e a política de privacidade</span></label>
+        <button id="botaoCriarConta" class="botao-controle botao-controle--destaque campo-certificado--largo" type="submit">Criar conta</button>
+      </form>
+      <div class="botoes-lista">
+        <button id="botaoIrParaEntrar" class="botao-controle" type="button">Já tenho conta</button>
+      </div>
+    </div>
+
+    <div id="vistaRecuperar" class="vista-conta" hidden>
+      <p class="aviso-lista">Escreva o e-mail da conta. Enviaremos um link para criar uma senha nova.</p>
+      <form id="formularioRecuperar" class="campos-certificado campos-licenca" novalidate>
+        <label class="campo-certificado campo-certificado--largo"><span>E-mail</span><input id="campoRecuperarEmail" type="email" autocomplete="email" maxlength="120" inputmode="email"></label>
+        <button id="botaoEnviarRecuperacao" class="botao-controle botao-controle--destaque campo-certificado--largo" type="submit">Enviar link</button>
+      </form>
+      <div class="botoes-lista">
+        <button id="botaoVoltarParaEntrar" class="botao-controle" type="button">Voltar</button>
+      </div>
+    </div>
+
+    <div id="vistaPainel" class="vista-conta" hidden>
+      <p id="estadoConta" class="estado-licenca" role="status"></p>
+      <dl id="dadosConta" class="dados-licenca"></dl>
+      <h3 class="subtitulo-conta">Escolha o seu plano</h3>
+      <p id="avisoPlanos" class="aviso-lista"></p>
+      <label class="campo-certificado campo-dia-de-uso"><span>Dia em que vai usar (começa a valer nesse dia)</span><input id="campoInicioPlano" type="date"></label>
+      <div id="gradePlanos" class="grade-planos"></div>
+      <h3 class="subtitulo-conta">Tenho um código promocional</h3>
+      <div class="campos-certificado campos-licenca">
+        <label class="campo-certificado campo-certificado--largo"><span>Código</span><input id="campoCodigoPromocional" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Ex.: BM-AB12-CD34"></label>
+      </div>
+      <div class="botoes-lista">
+        <button id="botaoUsarCodigo" class="botao-controle botao-controle--destaque" type="button">Usar código</button>
+        <button id="botaoPedirCodigo" class="botao-controle" type="button">Pedir um código ao administrador</button>
+      </div>
+      <h3 class="subtitulo-conta">Meus pedidos</h3>
+      <ul id="listaPedidos" class="lista-pedidos"></ul>
+      <div class="botoes-lista">
+        <button id="botaoContaLicencaPainel" class="botao-controle" type="button">Tenho um código de licença</button>
+        <button id="botaoSairConta" class="botao-controle" type="button">Sair da conta</button>
+      </div>
+    </div>
+
+    <div id="vistaPagamento" class="vista-conta" hidden>
+      <p id="resumoPagamento" class="estado-licenca" role="status"></p>
+      <div class="area-pix">
+        <canvas id="qrPix" class="qr-pix" width="200" height="200" role="img" aria-label="QR Code do Pix"></canvas>
+        <div class="area-pix__texto">
+          <ol class="passos-pix">
+            <li>Abra o aplicativo do seu banco e escolha <strong>Pix</strong>.</li>
+            <li>Leia o QR Code, ou use <strong>Pix Copia e Cola</strong> com o código abaixo.</li>
+            <li>Confira o valor e confirme. Depois, toque em <strong>Já paguei</strong>.</li>
+          </ol>
+          <p id="dadosPix" class="dados-pix"></p>
+        </div>
+      </div>
+      <label class="campo-certificado campo-certificado--largo"><span>Pix Copia e Cola</span><textarea id="campoPixCopia" rows="3" readonly spellcheck="false"></textarea></label>
+      <div class="botoes-lista">
+        <button id="botaoCopiarPix" class="botao-controle botao-controle--destaque" type="button">Copiar código Pix</button>
+        <button id="botaoJaPaguei" class="botao-controle botao-controle--destaque" type="button">Já paguei</button>
+        <button id="botaoCancelarPedido" class="botao-controle" type="button">Cancelar pedido</button>
+        <button id="botaoVoltarDoPagamento" class="botao-controle" type="button">Voltar</button>
+      </div>
+      <p class="aviso-lista">Depois de pagar, o administrador confere e libera o seu acesso. Costuma levar poucos minutos; se demorar, fale pelo WhatsApp.</p>
+      <button id="botaoWhatsAppPagamento" class="botao-controle" type="button">Falar com o administrador no WhatsApp</button>
+    </div>
+  </section>
+
   <section id="licenca" class="sobreposicao" role="dialog" aria-modal="true" aria-labelledby="tituloLicenca" hidden>
     <h2 id="tituloLicenca">Licença de uso</h2>
     <p id="estadoLicenca" class="estado-licenca" role="status"></p>
@@ -383,7 +499,7 @@
           <li><strong>Licença paga:</strong> vale depois da confirmação do pagamento combinado. Pagamento não confirmado ou estornado permite o cancelamento.</li>
           <li><strong>Modo demonstração:</strong> sem licença válida o jogo funciona com limites (poucas mesas e músicas) e marca de demonstração nos certificados e relatórios.</li>
           <li><strong>Músicas e direitos autorais:</strong> quem realiza o evento é responsável por ter as autorizações exigidas para executar música em público (por exemplo, no Brasil, junto ao ECAD, quando for o caso).</li>
-          <li><strong>Dados:</strong> o jogo funciona no próprio aparelho e não envia nomes de mesas, pontuação nem a licença para nenhum servidor. Os dados ficam guardados só no navegador.</li>
+          <li><strong>Dados:</strong> o jogo funciona no próprio aparelho e não envia nomes de mesas nem pontuação a nenhum servidor. Se você usar uma conta, nome, e-mail, telefone, pedidos e acesso ficam no Firebase (Google), conforme a política de privacidade.</li>
           <li><strong>Garantia:</strong> o jogo é fornecido como está. Recomenda-se testar tudo antes do evento. O responsável não responde por falhas de aparelhos, internet, som ou projetor do local.</li>
           <li><strong>Cancelamento:</strong> a licença pode ser cancelada em caso de descumprimento destes termos. Uma licença cancelada volta ao modo demonstração.</li>
           <li><strong>Texto completo:</strong> o documento "Termos de Licença de Uso" entregue junto com a licença vale em caso de diferença.</li>
@@ -854,10 +970,14 @@
 
   <script src="js/configuracao.js"></script>
   <script src="js/chave-publica.js"></script>
+  <script src="js/config-firebase.js"></script>
   <script src="js/vendor/nacl-fast.min.js"></script>
   <script src="js/musicas.js"></script>
   <script src="js/armazenamento.js"></script>
   <script src="js/licenca.js"></script>
+  <script src="js/nuvem.js"></script>
+  <script src="js/pix.js"></script>
+  <script src="js/conta.js"></script>
   <script src="js/dicas.js"></script>
   <script src="js/catalogo.js"></script>
   <script src="js/ajustes.js"></script>
@@ -874,6 +994,7 @@
   <script src="js/tela.js"></script>
   <script src="js/preparacao.js"></script>
   <script src="js/tela-licenca.js"></script>
+  <script src="js/tela-conta.js"></script>
   <script src="js/jogo.js"></script>
   <script src="js/principal.js"></script>
 </body>

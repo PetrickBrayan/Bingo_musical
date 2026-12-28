@@ -1,0 +1,4 @@
+qrcode-generator 1.4.4 (qrcode.js)
+Copyright (c) 2009 Kazuhiko Arase
+Licenca: MIT - http://www.opensource.org/licenses/mit-license.php
+"QR Code" e marca registrada de DENSO WAVE INCORPORATED.

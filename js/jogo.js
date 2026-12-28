@@ -1488,6 +1488,7 @@ const Jogo = (() => {
     Ajustes.aplicarQuantidadeMesas(CONFIGURACAO.quantidadeMesas);
     Licenca.aoMudar(aoMudarLicenca);
     Licenca.verificarRevogadas();
+    Conta.iniciar();
     if (Catalogo.foiAtualizadaPeloArquivo()) {
       Tela.mostrarAviso("A lista de músicas foi atualizada com a versão mais nova do jogo");
     }

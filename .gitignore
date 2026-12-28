@@ -1,1 +1,14 @@
-.vercel
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*chave-privada*
+*.privada.json
+serviceAccount*.json
+*-adminsdk-*.json
+firebase-debug.log
+.firebase/
+painel-licencas/
+*.lic
+*.zip

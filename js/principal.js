@@ -250,3 +250,4 @@ document.addEventListener("pointerdown", mostrarBarraPorAlgunsSegundos);
 
 ativarModoToqueSeNecessario();
 Jogo.iniciarAplicacao();
+setTimeout(() => TelaConta.abrirSeNecessario(), 700);
