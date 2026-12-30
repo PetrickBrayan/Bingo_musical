@@ -118,7 +118,10 @@ const TelaConta = (() => {
     if (situacao.modo === "licenciado") {
       estadoConta.textContent = situacao.porConta ? "Acesso completo liberado" : "Licença por código ativa neste aparelho";
       estadoConta.setAttribute("data-situacao", "licenciado");
-      if (situacao.porConta && estado.acesso) {
+      if (estado.administrador) {
+        estadoConta.textContent = "Acesso ilimitado do administrador";
+        adicionarLinha("Acesso", "Ilimitado (criador e administrador)");
+      } else if (situacao.porConta && estado.acesso) {
         adicionarLinha("Válido de", formatarDataHora(estado.acesso.validaDe || Date.now()));
         adicionarLinha("Válido até", `${formatarDataHora(estado.acesso.validaAte)} (${textoDoTempoRestante(situacao)})`);
       } else if (situacao.dados) {
@@ -182,6 +185,12 @@ const TelaConta = (() => {
     pedidos.slice(0, 8).forEach((pedido) => {
       const item = criar("li", "pedido");
       item.setAttribute("data-status", pedido.status);
+      if (pedido.planoId === "codigo") {
+        item.appendChild(criar("span", "pedido__titulo", "Pedido de código • enviado ao administrador"));
+        item.appendChild(criar("span", "pedido__status", `${pedido.status === "aguardando" ? "Aguardando o administrador" : statusDosPedidos[pedido.status] || pedido.status} • ${pedido.referencia}`));
+        listaPedidos.appendChild(item);
+        return;
+      }
       item.appendChild(criar("span", "pedido__titulo", `${pedido.planoNome} • ${Pix.formatarValor(pedido.valor)} • uso em ${formatarDia(pedido.dataInicio)}`));
       item.appendChild(criar("span", "pedido__status", `${statusDosPedidos[pedido.status] || pedido.status} • ${pedido.referencia}`));
       if (pedido.status === "aguardando" || pedido.status === "informado") {
@@ -195,6 +204,7 @@ const TelaConta = (() => {
   }
 
   function atualizarPainel() {
+    pegar("linkPainelAdmin").hidden = !Conta.obterEstado().administrador;
     atualizarSituacao();
     desenharPlanos();
     desenharPedidos();
@@ -284,6 +294,19 @@ const TelaConta = (() => {
     window.open(endereco, "_blank", "noopener");
   }
 
+  function pedirCodigo() {
+    executar(() => Conta.pedirCodigo(), (pedido) => {
+      atualizarPainel();
+      const endereco = Conta.enderecoDoWhatsApp(Conta.mensagemDePedidoDeCodigo());
+      if (endereco) {
+        mostrarMensagem(`Pedido ${pedido.referencia} enviado ao administrador. Se quiser agilizar, ele também abriu no WhatsApp.`, "ok");
+        window.open(endereco, "_blank", "noopener");
+      } else {
+        mostrarMensagem(`Pedido ${pedido.referencia} enviado ao administrador. Assim que ele liberar, o acesso aparece aqui.`, "ok");
+      }
+    });
+  }
+
   function usarCodigo() {
     executar(() => Conta.resgatarCodigo(campoCodigo.value), (resultado) => {
       campoCodigo.value = "";
@@ -352,7 +375,7 @@ const TelaConta = (() => {
   function ligar() {
     pegar("botaoContaLicencaPainel").addEventListener("click", abrirLicencaManual);
     pegar("botaoUsarCodigo").addEventListener("click", usarCodigo);
-    pegar("botaoPedirCodigo").addEventListener("click", () => abrirWhatsApp(Conta.mensagemDePedidoDeCodigo()));
+    pegar("botaoPedirCodigo").addEventListener("click", pedirCodigo);
     pegar("botaoSairConta").addEventListener("click", () => executar(() => Conta.sair(), () => { Tela.fecharSobreposicoes(); TelaAcesso.abrir("entrar"); }));
     pegar("botaoCopiarPix").addEventListener("click", copiarPix);
     pegar("botaoJaPaguei").addEventListener("click", () => executar(() => Conta.informarPagamento(pedidoAberto.id), () => {

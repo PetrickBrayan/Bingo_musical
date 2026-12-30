@@ -174,6 +174,10 @@ const Nuvem = (() => {
     });
   }
 
+  function souAdministrador() {
+    return iniciar().then(() => colecao("pedidos").limit(1).get()).then(() => true, () => false);
+  }
+
   function atualizarPedido(id, campos) {
     return iniciar().then(() => colecao("pedidos").doc(id).update(campos));
   }
@@ -204,5 +208,5 @@ const Nuvem = (() => {
     });
   }
 
-  return { configurado, disponivel, iniciar, aoMudarUsuario, usuarioAtual, banco: banco_, carimboServidor, carimboDeMilissegundos, emMilissegundos, cadastrar, entrar, sair, redefinirSenha, lerPerfil, salvarPerfil, lerAcesso, lerConfiguracao, criarPedido, listarPedidos, atualizarPedido, lerCodigo, resgatarCodigo };
+  return { configurado, disponivel, iniciar, aoMudarUsuario, usuarioAtual, banco: banco_, carimboServidor, carimboDeMilissegundos, emMilissegundos, cadastrar, entrar, sair, redefinirSenha, lerPerfil, salvarPerfil, lerAcesso, lerConfiguracao, criarPedido, listarPedidos, souAdministrador, atualizarPedido, lerCodigo, resgatarCodigo };
 })();

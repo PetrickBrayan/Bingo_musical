@@ -15,7 +15,7 @@ const Conta = (() => {
     sdk: "Não consegui carregar o sistema de contas. Confira a internet e tente de novo.",
     semConfiguracao: "O sistema de contas ainda não foi configurado neste jogo."
   };
-  const estado = { usuario: null, perfil: null, acesso: null, configuracao: null, pedidos: [], carregando: false };
+  const estado = { usuario: null, perfil: null, acesso: null, configuracao: null, pedidos: [], administrador: false, carregando: false };
   const ouvintes = [];
   let promessaDeCarga = null;
   let cadastrando = false;
@@ -62,6 +62,7 @@ const Conta = (() => {
     estado.usuario = null;
     estado.perfil = null;
     estado.acesso = null;
+    estado.administrador = false;
     estado.pedidos = [];
     guardarNoAparelho();
     aplicarAcesso();
@@ -87,12 +88,14 @@ const Conta = (() => {
       tolerar(Nuvem.lerPerfil(usuario.uid)),
       tolerar(Nuvem.lerAcesso(usuario.uid)),
       tolerar(Nuvem.lerConfiguracao()),
-      tolerar(Nuvem.listarPedidos(usuario.uid))
+      tolerar(Nuvem.listarPedidos(usuario.uid)),
+      tolerar(Nuvem.souAdministrador())
     ]).then((resultados) => {
       const perfil = resultados[0];
       const acesso = resultados[1];
       const configuracao = resultados[2];
       const pedidos = resultados[3];
+      const administrador = resultados[4];
       if (perfil.ok) {
         estado.perfil = perfil.valor;
       }
@@ -104,6 +107,11 @@ const Conta = (() => {
       }
       if (pedidos.ok) {
         estado.pedidos = pedidos.valor;
+      }
+      if (administrador.ok && administrador.valor === true) {
+        const agora = Date.now();
+        estado.administrador = true;
+        estado.acesso = { tipo: "mestra", plano: "", nome: "Administrador", codigo: "", maxMesas: 45, validaDe: agora - 60000, validaAte: agora + 30 * 86400000 };
       }
       estado.carregando = false;
       promessaDeCarga = null;
@@ -333,6 +341,33 @@ const Conta = (() => {
     });
   }
 
+  function pedirCodigo() {
+    if (!estado.usuario) {
+      return Promise.reject({ message: "Entre na sua conta para pedir um código.", amigavel: true });
+    }
+    const existente = estado.pedidos.filter((pedido) => pedido.planoId === "codigo" && pedido.status === "aguardando")[0];
+    if (existente) {
+      return Promise.resolve(existente);
+    }
+    const dados = {
+      uid: estado.usuario.uid,
+      email: estado.usuario.email,
+      nome: estado.perfil && estado.perfil.nome ? estado.perfil.nome : estado.usuario.email,
+      telefone: estado.perfil && estado.perfil.telefone ? estado.perfil.telefone : "",
+      planoId: "codigo",
+      planoNome: "Pedido de código",
+      valor: 0,
+      dataInicio: Licenca.hojeEmTexto(),
+      referencia: gerarReferencia()
+    };
+    return Nuvem.criarPedido(dados).then((id) => {
+      const pedido = Object.assign({}, dados, { id, status: "aguardando", criadoEm: Date.now() });
+      estado.pedidos = [pedido].concat(estado.pedidos);
+      avisar();
+      return pedido;
+    });
+  }
+
   function mudarStatusDoPedido(id, status) {
     const campos = status === "informado" ? { status, informadoEm: Nuvem.carimboServidor() } : { status };
     return Nuvem.atualizarPedido(id, campos).then(() => {
@@ -434,5 +469,5 @@ const Conta = (() => {
     return estado;
   }
 
-  return { disponivel, iniciar, aoMudar, obterEstado, traduzirErro, cadastrar, entrar, sair, recuperarSenha, carregarTudo, planos, configuracao, acessoValido, criarPedido, informarPagamento, cancelarPedido, dadosDoPix, enderecoDoWhatsApp, mensagemDePedidoDeCodigo, resgatarCodigo, validarCadastro, validarDataDeInicio, normalizarCodigo };
+  return { disponivel, iniciar, aoMudar, obterEstado, traduzirErro, cadastrar, entrar, sair, recuperarSenha, carregarTudo, planos, configuracao, acessoValido, criarPedido, pedirCodigo, informarPagamento, cancelarPedido, dadosDoPix, enderecoDoWhatsApp, mensagemDePedidoDeCodigo, resgatarCodigo, validarCadastro, validarDataDeInicio, normalizarCodigo };
 })();

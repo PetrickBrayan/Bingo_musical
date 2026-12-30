@@ -2975,3 +2975,9 @@ body {
   color: var(--creme-suave);
   font-size: calc(var(--u) * 1.4);
 }
+
+a.botao-controle {
+  display: inline-block;
+  text-decoration: none;
+  color: inherit;
+}

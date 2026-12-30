@@ -244,10 +244,17 @@ const Admin = (() => {
       const item = criar("li", "item");
       item.setAttribute("data-status", pedido.status);
       item.setAttribute("data-pedido", pedido.referencia);
-      item.appendChild(criar("span", "titulo", `${pedido.planoNome} • ${moeda(pedido.valor)} • ${rotulosDeStatus[pedido.status] || pedido.status}`));
+      const ehCodigo = pedido.planoId === "codigo";
+      const rotuloDoStatus = ehCodigo ? (pedido.status === "aguardando" ? "Aguardando você" : pedido.status === "pago" ? "Atendido" : rotulosDeStatus[pedido.status] || pedido.status) : rotulosDeStatus[pedido.status] || pedido.status;
+      item.appendChild(criar("span", "titulo", ehCodigo ? `Pedido de código • ${rotuloDoStatus}` : `${pedido.planoNome} • ${moeda(pedido.valor)} • ${rotuloDoStatus}`));
       item.appendChild(criar("span", "detalhe", `${pedido.nome} • ${pedido.email} • ${pedido.telefone || "sem telefone"}`));
       item.appendChild(criar("span", "detalhe", `Referência ${pedido.referencia} • pedido em ${dataHora(pedido.criadoEmMs)} • uso em ${diaEmTexto(pedido.dataInicio)}`));
-      if (pedido.status === "aguardando" || pedido.status === "informado") {
+      if (ehCodigo && pedido.status === "aguardando") {
+        const acoesCodigo = criar("div", "acoes");
+        acoesCodigo.appendChild(botao("Liberar acesso para esta pessoa", () => liberarAcesso(clienteDoPedido(pedido), pedido), "principal", `atender-${pedido.referencia}`));
+        acoesCodigo.appendChild(botao("Dispensar", () => recusarPedido(pedido), "perigo", `recusar-${pedido.referencia}`));
+        item.appendChild(acoesCodigo);
+      } else if (pedido.status === "aguardando" || pedido.status === "informado") {
         const acoes = criar("div", "acoes");
         acoes.appendChild(botao("Confirmar pagamento", () => confirmarPedido(pedido), "principal", `confirmar-${pedido.referencia}`));
         acoes.appendChild(botao("Recusar", () => recusarPedido(pedido), "perigo", `recusar-${pedido.referencia}`));
@@ -395,7 +402,11 @@ const Admin = (() => {
     });
   }
 
-  function liberarAcesso(cliente) {
+  function clienteDoPedido(pedido) {
+    return dados.clientes.filter((cliente) => cliente.uid === pedido.uid)[0] || { uid: pedido.uid, nome: pedido.nome, email: pedido.email };
+  }
+
+  function liberarAcesso(cliente, pedidoAtendido) {
     pedirDados("Liberar acesso", `Acesso manual para ${cliente.nome}. Use para cortesias, parcerias ou acesso mestre.`, [
       { nome: "tipo", rotulo: "Tipo", tipo: "select", valor: "cortesia", opcoes: [{ valor: "cortesia", texto: "Cortesia (grátis)" }, { valor: "paga", texto: "Paga (combinada fora do app)" }, { valor: "mestra", texto: "Mestra (sem custo, uso interno)" }] },
       { nome: "inicio", rotulo: "Começa no dia", tipo: "date", valor: hojeEmTexto() },
@@ -414,7 +425,16 @@ const Admin = (() => {
         return;
       }
       const inicio = inicioDoDia(valores.inicio);
-      executar(() => colecao("acessos").doc(cliente.uid).set({ tipo: valores.tipo, plano: "", nome: cliente.nome, codigo: "", maxMesas: mesas, validaDe: Nuvem.carimboDeMilissegundos(inicio), validaAte: Nuvem.carimboDeMilissegundos(inicio + horas * 3600000 - 1000), atualizadoEm: Nuvem.carimboServidor() }), `Acesso liberado para ${cliente.nome}.`);
+      const acesso = { tipo: valores.tipo, plano: "", nome: cliente.nome, codigo: "", maxMesas: mesas, validaDe: Nuvem.carimboDeMilissegundos(inicio), validaAte: Nuvem.carimboDeMilissegundos(inicio + horas * 3600000 - 1000), atualizadoEm: Nuvem.carimboServidor() };
+      executar(() => {
+        if (!pedidoAtendido) {
+          return colecao("acessos").doc(cliente.uid).set(acesso);
+        }
+        const lote = banco().batch();
+        lote.set(colecao("acessos").doc(cliente.uid), acesso);
+        lote.update(colecao("pedidos").doc(pedidoAtendido.id), { status: "pago", pagoEm: Nuvem.carimboServidor(), valorConfirmado: 0 });
+        return lote.commit();
+      }, `Acesso liberado para ${cliente.nome}.`);
     });
   }
 
@@ -576,6 +596,9 @@ const Admin = (() => {
   function iniciar() {
     pegar("formularioEntrada").addEventListener("submit", entrar);
     pegar("botaoAdminSair").addEventListener("click", () => Nuvem.sair());
+    pegar("botaoAdminSairParaLogin").addEventListener("click", () => {
+      Nuvem.sair().then(() => window.location.assign("/"), () => window.location.assign("/"));
+    });
     pegar("botaoAtualizar").addEventListener("click", () => carregar().then(() => mensagem("mensagemAdmin", "Atualizado.", "ok"), (erro) => mensagem("mensagemAdmin", erroEmTexto(erro), "erro")));
     pegar("filtroPedidos").addEventListener("change", desenharPedidos);
     pegar("buscaClientes").addEventListener("input", desenharClientes);

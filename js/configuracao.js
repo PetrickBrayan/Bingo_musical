@@ -46,7 +46,7 @@ const CONFIGURACAO = {
   atrasoAposRespostaMilissegundos: 1300,
   chaveProgresso: "bingoMusical.progresso.v1",
   chaveMesas: "bingoMusical.mesas.v1",
-  versaoDoApp: "2026.12.28-1",
+  versaoDoApp: "2026.12.30-1",
   chaveVersaoApp: "bingoMusical.versaoDoApp.v1",
   chaveValidadoresAudios: "bingoMusical.audios.validadores.v1",
   chaveCertificado: "bingoMusical.certificado.v1",

@@ -55,6 +55,8 @@ button { padding: 10px 14px; border: 1px solid var(--linha); border-radius: 8px;
 button.principal { background: var(--destaque); color: var(--fundo); border-color: var(--destaque); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.perigo { color: var(--erro); border-color: var(--erro); }
+.botao-link { display: inline-block; padding: 10px 14px; border: 1px solid var(--linha); border-radius: 8px; background: var(--cartao); color: var(--texto); font-size: 15px; font-weight: 600; text-decoration: none; }
+.botao-link:hover, .botao-link:focus-visible { border-color: var(--destaque); }
 
 .abas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .abas button.ativa { background: var(--destaque); color: var(--fundo); border-color: var(--destaque); }
