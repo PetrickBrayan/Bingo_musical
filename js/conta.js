@@ -334,6 +334,7 @@ const Conta = (() => {
       referencia: gerarReferencia()
     };
     return Nuvem.criarPedido(dados).then((id) => {
+      Nuvem.notificar("pedido", id);
       const pedido = Object.assign({}, dados, { id, status: "aguardando", criadoEm: Date.now() });
       estado.pedidos = [pedido].concat(estado.pedidos);
       avisar();
@@ -361,6 +362,7 @@ const Conta = (() => {
       referencia: gerarReferencia()
     };
     return Nuvem.criarPedido(dados).then((id) => {
+      Nuvem.notificar("pedido", id);
       const pedido = Object.assign({}, dados, { id, status: "aguardando", criadoEm: Date.now() });
       estado.pedidos = [pedido].concat(estado.pedidos);
       avisar();

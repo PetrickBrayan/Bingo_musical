@@ -216,6 +216,22 @@ const TelaAcesso = (() => {
     fechar();
   }
 
+  function telaCheiaAtiva() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("tela-cheia-simulada");
+  }
+
+  function atualizarBotaoTelaCheia() {
+    const botao = pegar("botaoTelaCheiaAcesso");
+    const ativa = telaCheiaAtiva();
+    botao.setAttribute("aria-pressed", String(ativa));
+    botao.textContent = ativa ? "Sair da tela cheia" : "Tela cheia";
+  }
+
+  function alternarTelaCheia() {
+    Tela.alternarTelaCheia();
+    setTimeout(atualizarBotaoTelaCheia, 150);
+  }
+
   function abrirLicencaManual() {
     gravarDemonstracao(true);
     fechar();
@@ -268,6 +284,14 @@ const TelaAcesso = (() => {
     Array.prototype.forEach.call(portao.querySelectorAll(".acesso__olho"), (botao) => {
       botao.addEventListener("click", () => alternarSenha(botao));
     });
+    const elementoRaiz = document.documentElement;
+    if (elementoRaiz.requestFullscreen || elementoRaiz.webkitRequestFullscreen) {
+      pegar("botaoTelaCheiaAcesso").addEventListener("click", alternarTelaCheia);
+      document.addEventListener("fullscreenchange", atualizarBotaoTelaCheia);
+      document.addEventListener("webkitfullscreenchange", atualizarBotaoTelaCheia);
+    } else {
+      pegar("botaoTelaCheiaAcesso").hidden = true;
+    }
     pegar("botaoContaLicencaEntrar").hidden = !Licenca.assinaturaAtiva();
     document.addEventListener("keydown", aoTeclar, true);
     Conta.aoMudar(aoMudarConta);

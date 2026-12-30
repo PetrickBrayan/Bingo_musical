@@ -206,7 +206,10 @@
   };
 
   var autenticacao = {
-    get currentUser() { return usuarioAtual(ler()); },
+    get currentUser() {
+      var pessoa = usuarioAtual(ler());
+      return pessoa ? Object.assign({}, pessoa, { getIdToken: function () { return Promise.resolve("token-falso-" + pessoa.uid); } }) : null;
+    },
     onAuthStateChanged: function (ouvinte) {
       ouvintesDeAuth.push(ouvinte);
       setTimeout(function () { ouvinte(usuarioAtual(ler())); }, 20);

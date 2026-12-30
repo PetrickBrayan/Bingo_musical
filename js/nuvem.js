@@ -178,6 +178,19 @@ const Nuvem = (() => {
     return iniciar().then(() => colecao("pedidos").limit(1).get()).then(() => true, () => false);
   }
 
+  function notificar(tipo, id) {
+    return iniciar().then(() => (autenticacao.currentUser ? autenticacao.currentUser.getIdToken() : null)).then((token) => {
+      if (!token || typeof fetch !== "function") {
+        return false;
+      }
+      return fetch("/api/notificar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ tipo, id })
+      }).then((resposta) => resposta.ok);
+    }).catch(() => false);
+  }
+
   function atualizarPedido(id, campos) {
     return iniciar().then(() => colecao("pedidos").doc(id).update(campos));
   }
@@ -208,5 +221,5 @@ const Nuvem = (() => {
     });
   }
 
-  return { configurado, disponivel, iniciar, aoMudarUsuario, usuarioAtual, banco: banco_, carimboServidor, carimboDeMilissegundos, emMilissegundos, cadastrar, entrar, sair, redefinirSenha, lerPerfil, salvarPerfil, lerAcesso, lerConfiguracao, criarPedido, listarPedidos, souAdministrador, atualizarPedido, lerCodigo, resgatarCodigo };
+  return { configurado, disponivel, iniciar, aoMudarUsuario, usuarioAtual, banco: banco_, carimboServidor, carimboDeMilissegundos, emMilissegundos, cadastrar, entrar, sair, redefinirSenha, lerPerfil, salvarPerfil, lerAcesso, lerConfiguracao, criarPedido, listarPedidos, souAdministrador, notificar, atualizarPedido, lerCodigo, resgatarCodigo };
 })();

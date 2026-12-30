@@ -94,7 +94,8 @@ const Tela = (() => {
     "anos-60": { icone: "📻", nome: "Rádio", simbolo: "#aparelho-anos-60" },
     "anos-70": { icone: "💿", nome: "Vinil", simbolo: "#aparelho-anos-70" },
     "anos-80": { icone: "📺", nome: "TV", simbolo: "#aparelho-anos-80" },
-    "anos-90": { icone: "📀", nome: "CD", simbolo: "#aparelho-anos-90" }
+    "anos-90": { icone: "📀", nome: "CD", simbolo: "#aparelho-anos-90" },
+    "anos-2000": { icone: "🎧", nome: "MP3", simbolo: "#aparelho-anos-2000" }
   };
   const rotuloEspecial = pegar("rotuloEspecial");
   const anuncioEspecial = pegar("anuncioEspecial");

@@ -1,5 +1,5 @@
 const Catalogo = (() => {
-  const decadas = ["Anos 50", "Anos 60", "Anos 70", "Anos 80", "Anos 90"];
+  const decadas = ["Anos 50", "Anos 60", "Anos 70", "Anos 80", "Anos 90", "Anos 2000"];
   const categorias = ["Jovem Guarda", "Seresta", "Samba", "MPB", "Sertanejo", "Romântica", "Bossa Nova"];
   const especiais = { "": "Normal", "dobro": "Vale o dobro", "relampago": "Relâmpago", "surpresa": "Desafio surpresa", "karaoke": "Karaokê" };
 
@@ -40,6 +40,9 @@ const Catalogo = (() => {
   function reconhecerDecada(texto) {
     if (decadas.indexOf(texto) !== -1) {
       return texto;
+    }
+    if (/(^|\D)(2000|2k|00)(s|\D|$)/i.test(String(texto || ""))) {
+      return "Anos 2000";
     }
     const encontrada = /([5-9])0/.exec(String(texto || ""));
     return encontrada ? `Anos ${encontrada[1]}0` : "Anos 70";

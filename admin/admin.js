@@ -2,6 +2,7 @@ const Admin = (() => {
   const pegar = (identificador) => document.getElementById(identificador);
   const dados = { configuracao: null, pedidos: [], clientes: [], acessos: {}, codigos: [] };
   const rotulosDeStatus = { aguardando: "Aguardando pagamento", informado: "Cliente diz que pagou", pago: "Pago", recusado: "Recusado", cancelado: "Cancelado" };
+  const rotulosDoTipoDeAcesso = { paga: "Plano pago", promocional: "Código promocional", cortesia: "Cortesia", mestra: "Acesso mestre" };
   const padroes = {
     planos: [
       { id: "diario", nome: "Diário", horas: 30, preco: 19.9, ativo: true, descricao: "Do início do dia escolhido até as 6h da manhã seguinte." },
@@ -195,8 +196,25 @@ const Admin = (() => {
     return `ativo até ${dataHora(acesso.validaAteMs)} (${acesso.tipo})`;
   }
 
-  function indicador(valor, rotulo) {
+  function situacaoDoAcesso(acesso) {
+    if (!acesso) {
+      return { texto: "Sem acesso", tom: "" };
+    }
+    const agora = Date.now();
+    if (acesso.validaAteMs < agora) {
+      return { texto: "Vencido", tom: "erro" };
+    }
+    if (acesso.validaDeMs > agora) {
+      return { texto: "Agendado", tom: "aviso" };
+    }
+    return { texto: "Ativo", tom: "ok" };
+  }
+
+  function indicador(valor, rotulo, tom) {
     const cartao = criar("div", "indicador");
+    if (tom) {
+      cartao.setAttribute("data-tom", tom);
+    }
     cartao.appendChild(criar("strong", "", valor));
     cartao.appendChild(criar("span", "", rotulo));
     return cartao;
@@ -213,12 +231,24 @@ const Admin = (() => {
     const ativos = Object.keys(dados.acessos).filter((uid) => dados.acessos[uid].validaAteMs >= agora && dados.acessos[uid].validaDeMs <= agora).length;
     const abertos = dados.pedidos.filter((pedido) => pedido.status === "aguardando" || pedido.status === "informado");
     const informados = dados.pedidos.filter((pedido) => pedido.status === "informado").length;
-    area.appendChild(indicador(String(abertos.length), `pedidos em aberto (${informados} dizem que pagaram)`));
-    area.appendChild(indicador(moeda(receita(doMes)), "recebido neste mês"));
-    area.appendChild(indicador(moeda(receita(pagos)), "recebido no total"));
+    area.appendChild(indicador(String(abertos.length), `pedidos em aberto (${informados} dizem que pagaram)`, abertos.length ? "aviso" : "ok"));
+    area.appendChild(indicador(moeda(receita(doMes)), "recebido neste mês", "ok"));
+    area.appendChild(indicador(moeda(receita(pagos)), "recebido no total", "ok"));
     area.appendChild(indicador(String(ativos), "acessos ativos agora"));
     area.appendChild(indicador(String(dados.clientes.length), "clientes cadastrados"));
     area.appendChild(indicador(String(dados.codigos.filter((codigo) => codigo.ativo !== false && Number(codigo.usos) < Number(codigo.usosMax)).length), "códigos promocionais disponíveis"));
+  }
+
+  function chip(texto, tom) {
+    const elemento = criar("span", "chip", texto);
+    if (tom) {
+      elemento.setAttribute("data-tom", tom);
+    }
+    return elemento;
+  }
+
+  function tomDoStatus(status) {
+    return status === "pago" ? "ok" : status === "aguardando" || status === "informado" ? "aviso" : status === "recusado" || status === "cancelado" ? "erro" : "";
   }
 
   function botao(texto, aoClicar, classe, identificador) {
@@ -246,7 +276,10 @@ const Admin = (() => {
       item.setAttribute("data-pedido", pedido.referencia);
       const ehCodigo = pedido.planoId === "codigo";
       const rotuloDoStatus = ehCodigo ? (pedido.status === "aguardando" ? "Aguardando você" : pedido.status === "pago" ? "Atendido" : rotulosDeStatus[pedido.status] || pedido.status) : rotulosDeStatus[pedido.status] || pedido.status;
-      item.appendChild(criar("span", "titulo", ehCodigo ? `Pedido de código • ${rotuloDoStatus}` : `${pedido.planoNome} • ${moeda(pedido.valor)} • ${rotuloDoStatus}`));
+      const cabecalho = criar("div", "item__cabecalho");
+      cabecalho.appendChild(criar("span", "titulo", ehCodigo ? "Pedido de código" : `${pedido.planoNome} • ${moeda(pedido.valor)}`));
+      cabecalho.appendChild(chip(rotuloDoStatus, tomDoStatus(pedido.status)));
+      item.appendChild(cabecalho);
       item.appendChild(criar("span", "detalhe", `${pedido.nome} • ${pedido.email} • ${pedido.telefone || "sem telefone"}`));
       item.appendChild(criar("span", "detalhe", `Referência ${pedido.referencia} • pedido em ${dataHora(pedido.criadoEmMs)} • uso em ${diaEmTexto(pedido.dataInicio)}`));
       if (ehCodigo && pedido.status === "aguardando") {
@@ -276,7 +309,11 @@ const Admin = (() => {
     visiveis.forEach((cliente) => {
       const item = criar("li", "item");
       item.setAttribute("data-email", cliente.email);
-      item.appendChild(criar("span", "titulo", `${cliente.nome}${cliente.entidade ? ` (${cliente.entidade})` : ""}`));
+      const cabecalhoCliente = criar("div", "item__cabecalho");
+      cabecalhoCliente.appendChild(criar("span", "titulo", `${cliente.nome}${cliente.entidade ? ` (${cliente.entidade})` : ""}`));
+      const situacaoDoCliente = situacaoDoAcesso(dados.acessos[cliente.uid]);
+      cabecalhoCliente.appendChild(chip(situacaoDoCliente.texto, situacaoDoCliente.tom));
+      item.appendChild(cabecalhoCliente);
       item.appendChild(criar("span", "detalhe", `${cliente.email} • ${cliente.telefone || "sem telefone"} • cadastro em ${dataHora(cliente.criadoEmMs)}`));
       item.appendChild(criar("span", "detalhe", `Acesso: ${statusDoAcesso(dados.acessos[cliente.uid])}`));
       const acoes = criar("div", "acoes");
@@ -309,7 +346,10 @@ const Admin = (() => {
       const item = criar("li", "item");
       item.setAttribute("data-codigo", codigo.id);
       const situacao = codigo.ativo === false ? "desativado" : Number(codigo.usos) >= Number(codigo.usosMax) ? "esgotado" : "disponível";
-      item.appendChild(criar("span", "titulo", `${codigo.id} • ${duracaoEmTexto(Number(codigo.horas))} • ${codigo.usos}/${codigo.usosMax} usos • ${situacao}`));
+      const cabecalhoCodigo = criar("div", "item__cabecalho");
+      cabecalhoCodigo.appendChild(criar("span", "titulo", `${codigo.id} • ${duracaoEmTexto(Number(codigo.horas))} • ${codigo.usos}/${codigo.usosMax} usos`));
+      cabecalhoCodigo.appendChild(chip(situacao, situacao === "disponível" ? "ok" : "erro"));
+      item.appendChild(cabecalhoCodigo);
       item.appendChild(criar("span", "detalhe", `${codigo.observacao || "sem observação"}${codigo.validoAteMs ? ` • vale até ${dataHora(codigo.validoAteMs)}` : ""} • até ${codigo.maxMesas} mesas`));
       const acoes = criar("div", "acoes");
       acoes.appendChild(botao("Copiar mensagem", () => copiar(mensagemDoCodigo(codigo)), "", `copiar-${codigo.id}`));
@@ -338,7 +378,109 @@ const Admin = (() => {
     pegar("campoMaxMesas").value = configuracao.maxMesas || padroes.maxMesas;
   }
 
+  function nomeDoCliente(uid, acesso) {
+    const cliente = dados.clientes.filter((item) => item.uid === uid)[0];
+    return cliente || { uid, nome: (acesso && acesso.nome) || "Sem cadastro", email: "" };
+  }
+
+  function desenharAtencao() {
+    const lista = pegar("listaAtencao");
+    limpar(lista);
+    const abertos = dados.pedidos.filter((pedido) => pedido.status === "aguardando" || pedido.status === "informado");
+    if (!abertos.length) {
+      lista.appendChild(criar("li", "item", "Tudo em dia. Nenhum pedido esperando por você."));
+      return;
+    }
+    abertos.slice(0, 5).forEach((pedido) => {
+      const item = criar("li", "item");
+      item.setAttribute("data-status", pedido.status);
+      const cabecalho = criar("div", "item__cabecalho");
+      cabecalho.appendChild(criar("span", "titulo", pedido.planoId === "codigo" ? `Pedido de código • ${pedido.nome}` : `${pedido.planoNome} • ${pedido.nome}`));
+      cabecalho.appendChild(chip(pedido.status === "informado" ? "Diz que pagou" : "Aguardando", "aviso"));
+      item.appendChild(cabecalho);
+      item.appendChild(criar("span", "detalhe", `${pedido.email} • ${dataHora(pedido.criadoEmMs)}`));
+      lista.appendChild(item);
+    });
+    if (abertos.length > 5) {
+      lista.appendChild(criar("li", "detalhe", `E mais ${abertos.length - 5}. Veja na aba Pedidos.`));
+    }
+  }
+
+  function desenharVencendo() {
+    const lista = pegar("listaVencendo");
+    limpar(lista);
+    const agora = Date.now();
+    const limite = agora + 3 * 86400000;
+    const vencendo = Object.keys(dados.acessos).map((uid) => dados.acessos[uid]).filter((acesso) => acesso.validaAteMs >= agora && acesso.validaAteMs <= limite && acesso.tipo !== "mestra").sort((a, b) => a.validaAteMs - b.validaAteMs);
+    if (!vencendo.length) {
+      lista.appendChild(criar("li", "item", "Nenhum acesso vence nos próximos 3 dias."));
+      return;
+    }
+    vencendo.forEach((acesso) => {
+      const cliente = nomeDoCliente(acesso.uid, acesso);
+      const item = criar("li", "item");
+      item.appendChild(criar("span", "titulo", cliente.nome));
+      item.appendChild(criar("span", "detalhe", `vence em ${dataHora(acesso.validaAteMs)}`));
+      lista.appendChild(item);
+    });
+  }
+
+  function desenharAcessos() {
+    const corpo = pegar("corpoAcessos");
+    limpar(corpo);
+    const filtro = pegar("filtroAcessos").value;
+    const agora = Date.now();
+    const todos = Object.keys(dados.acessos).map((uid) => dados.acessos[uid]).sort((a, b) => b.validaAteMs - a.validaAteMs);
+    const visiveis = todos.filter((acesso) => filtro === "todos" || (filtro === "vencidos" ? acesso.validaAteMs < agora : acesso.validaAteMs >= agora));
+    if (!visiveis.length) {
+      const linhaVazia = criar("tr");
+      const celula = criar("td", "vazio", "Nenhum acesso por aqui.");
+      celula.colSpan = 6;
+      linhaVazia.appendChild(celula);
+      corpo.appendChild(linhaVazia);
+      return;
+    }
+    visiveis.forEach((acesso) => {
+      const cliente = nomeDoCliente(acesso.uid, acesso);
+      const situacao = situacaoDoAcesso(acesso);
+      const linha = criar("tr");
+      linha.setAttribute("data-uid", acesso.uid);
+      const celulaCliente = criar("td");
+      celulaCliente.appendChild(criar("span", "nome", cliente.nome));
+      celulaCliente.appendChild(criar("span", "subtexto", cliente.email || "sem e-mail"));
+      linha.appendChild(celulaCliente);
+      const celulaTipo = criar("td");
+      celulaTipo.appendChild(chip(rotulosDoTipoDeAcesso[acesso.tipo] || acesso.tipo || "Acesso", ""));
+      linha.appendChild(celulaTipo);
+      linha.appendChild(criar("td", "", `${dataHora(acesso.validaDeMs)} até ${dataHora(acesso.validaAteMs)}`));
+      linha.appendChild(criar("td", "", String(acesso.maxMesas || "")));
+      const celulaSituacao = criar("td");
+      celulaSituacao.appendChild(chip(situacao.texto, situacao.tom));
+      linha.appendChild(celulaSituacao);
+      const celulaAcoes = criar("td");
+      const acoes = criar("div", "acoes");
+      acoes.appendChild(botao("Avisar por e-mail", () => {
+        Nuvem.notificar("liberado", acesso.uid).then((enviado) => mensagem("mensagemAdmin", enviado ? `E-mail enviado para ${cliente.email || cliente.nome}.` : "Não consegui enviar o e-mail. Confira a configuração do envio no Vercel.", enviado ? "ok" : "erro"));
+      }, "", `avisar-${acesso.uid}`));
+      acoes.appendChild(botao("Remover", () => removerAcesso(cliente), "perigo", `remover-acesso-${acesso.uid}`));
+      celulaAcoes.appendChild(acoes);
+      linha.appendChild(celulaAcoes);
+      corpo.appendChild(linha);
+    });
+  }
+
+  function atualizarSelos() {
+    const abertos = dados.pedidos.filter((pedido) => pedido.status === "aguardando" || pedido.status === "informado").length;
+    const selo = pegar("seloPedidos");
+    selo.textContent = String(abertos);
+    selo.hidden = abertos === 0;
+  }
+
   function desenharTudo() {
+    atualizarSelos();
+    desenharAtencao();
+    desenharVencendo();
+    desenharAcessos();
     desenharResumo();
     desenharPedidos();
     desenharClientes();
@@ -389,7 +531,7 @@ const Admin = (() => {
         const lote = banco().batch();
         lote.update(colecao("pedidos").doc(pedido.id), { status: "pago", pagoEm: Nuvem.carimboServidor(), valorConfirmado: pedido.valor, validaDe: Nuvem.carimboDeMilissegundos(validaDeMs), validaAte: Nuvem.carimboDeMilissegundos(validaAteMs) });
         lote.set(colecao("acessos").doc(pedido.uid), { tipo: "paga", plano: pedido.planoId, nome: pedido.nome, codigo: "", pedidoId: pedido.id, maxMesas: mesas, validaDe: Nuvem.carimboDeMilissegundos(validaDeMs), validaAte: Nuvem.carimboDeMilissegundos(validaAteMs), atualizadoEm: Nuvem.carimboServidor() });
-        return lote.commit();
+        return lote.commit().then(() => avisarPorEmail(pedido.uid));
       }, `Pagamento confirmado. Acesso de ${pedido.nome} liberado até ${dataHora(validaAteMs)}.`);
     });
   }
@@ -400,6 +542,10 @@ const Admin = (() => {
         executar(() => colecao("pedidos").doc(pedido.id).update({ status: "recusado", motivo: String(valores.motivo || "").slice(0, 120) }), "Pedido recusado.");
       }
     });
+  }
+
+  function avisarPorEmail(uid) {
+    Nuvem.notificar("liberado", uid);
   }
 
   function clienteDoPedido(pedido) {
@@ -428,12 +574,12 @@ const Admin = (() => {
       const acesso = { tipo: valores.tipo, plano: "", nome: cliente.nome, codigo: "", maxMesas: mesas, validaDe: Nuvem.carimboDeMilissegundos(inicio), validaAte: Nuvem.carimboDeMilissegundos(inicio + horas * 3600000 - 1000), atualizadoEm: Nuvem.carimboServidor() };
       executar(() => {
         if (!pedidoAtendido) {
-          return colecao("acessos").doc(cliente.uid).set(acesso);
+          return colecao("acessos").doc(cliente.uid).set(acesso).then(() => avisarPorEmail(cliente.uid));
         }
         const lote = banco().batch();
         lote.set(colecao("acessos").doc(cliente.uid), acesso);
         lote.update(colecao("pedidos").doc(pedidoAtendido.id), { status: "pago", pagoEm: Nuvem.carimboServidor(), valorConfirmado: 0 });
-        return lote.commit();
+        return lote.commit().then(() => avisarPorEmail(cliente.uid));
       }, `Acesso liberado para ${cliente.nome}.`);
     });
   }
@@ -553,7 +699,7 @@ const Admin = (() => {
     Array.prototype.forEach.call(document.querySelectorAll(".abas button"), (aba) => {
       aba.classList.toggle("ativa", aba.getAttribute("data-aba") === nome);
     });
-    ["resumo", "pedidos", "clientes", "codigos", "configuracao"].forEach((aba) => {
+    ["resumo", "pedidos", "acessos", "clientes", "codigos", "configuracao"].forEach((aba) => {
       pegar(`aba-${aba}`).hidden = aba !== nome;
     });
   }
@@ -601,6 +747,7 @@ const Admin = (() => {
     });
     pegar("botaoAtualizar").addEventListener("click", () => carregar().then(() => mensagem("mensagemAdmin", "Atualizado.", "ok"), (erro) => mensagem("mensagemAdmin", erroEmTexto(erro), "erro")));
     pegar("filtroPedidos").addEventListener("change", desenharPedidos);
+    pegar("filtroAcessos").addEventListener("change", desenharAcessos);
     pegar("buscaClientes").addEventListener("input", desenharClientes);
     pegar("formularioCodigo").addEventListener("submit", criarCodigo);
     pegar("formularioConfiguracao").addEventListener("submit", salvarConfiguracao);

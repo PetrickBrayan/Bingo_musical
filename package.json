@@ -1,0 +1,10 @@
+{
+  "name": "bingo-musical",
+  "private": true,
+  "version": "2026.12.30",
+  "description": "Bingo Musical - Anos Dourados",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
