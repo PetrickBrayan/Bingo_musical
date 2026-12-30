@@ -1,0 +1,18 @@
+Coloque aqui os 50 trechos de música em MP3, com estes nomes:
+
+01.mp3, 02.mp3, 03.mp3 ... 50.mp3
+
+E mais 3 trechos para a música de desempate (morte súbita):
+
+desempate1.mp3, desempate2.mp3, desempate3.mp3
+
+A ordem e o nome de cada música estão em js/musicas.js (ou no editor de músicas, dentro de "Preparar evento").
+O número do arquivo é a posição da música na lista. Se mudar a ordem no editor, confira os nomes dos arquivos.
+
+Dicas:
+- Corte cada trecho com cerca de 20 segundos, pegando a parte mais famosa (o refrão ou a introdução).
+- Se o arquivo for mais longo que o trecho, só o começo vale para o jogo.
+  O restante toca depois, quando a resposta é revelada, para o pessoal cantar junto.
+- Se um arquivo estiver faltando, o jogo avisa na tela e segue só com o cronômetro, sem som.
+- Deixe os arquivos com volume parecido entre si.
+- Use "Preparar evento" > "Testar tudo" para conferir se algum MP3 está faltando.

@@ -195,3 +195,9 @@ O que você escreve fica guardado no navegador e vale para os próximos certific
 - **Segurança:** regras do Firestore em `firebase/firestore.rules`; chave Pix e WhatsApp ficam no banco, não no GitHub; `.gitignore` e `.vercelignore` novos.
 - Guia completo e lista do que configurar no Firebase: `documentos/GUIA-FIREBASE-E-ADMIN.md`.
 - As licenças por código assinado (`painel-licencas`) continuam funcionando.
+
+## Tela de acesso (rodada 19)
+
+Ao abrir o jogo com o controle de contas ligado, a primeira coisa que aparece é a tela de **Entrar**. Quem não tem conta vai em **Criar uma conta**; há também **Esqueci minha senha**. O link discreto "Experimentar em modo demonstração" libera o jogo limitado (4 mesas e 8 músicas). Para remover esse atalho, apague o botão `botaoDemonstracao` em `index.html`.
+
+Arquivos da tela: `css/acesso.css`, `js/tela-acesso.js` e o bloco `<main id="acesso">` em `index.html`.

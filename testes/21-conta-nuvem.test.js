@@ -24,7 +24,7 @@ const naoErros = (erros) => erros.filter((erro) => !/Failed to load resource|net
 const dadosDoBanco = (pagina) => pagina.evaluate(() => JSON.parse(localStorage.getItem("__bancoFalso")));
 
 async function abrirTelaDeCadastro(pagina) {
-  await pagina.waitForSelector("#conta:not([hidden])");
+  await pagina.waitForSelector("#acesso:not([hidden])");
   await pagina.click("#botaoIrParaCadastro");
 }
 
@@ -43,15 +43,24 @@ async function cadastrar(pagina, email, extras) {
   await abrirTelaDeCadastro(pagina);
   await preencherCadastro(pagina, email, extras);
   await pagina.click("#botaoCriarConta");
-  await pagina.waitForSelector("#vistaPainel:not([hidden])");
+  await pagina.waitForSelector("#vistaPainel:not([hidden])", { timeout: 8000 }).catch(async () => {
+    throw new Error("cadastro: " + JSON.stringify(await pagina.evaluate(() => ({ a: document.getElementById("acesso").hidden, c: document.getElementById("conta").hidden, vp: document.getElementById("vistaPainel").hidden, m: document.getElementById("mensagemAcesso").textContent, vals: [...document.querySelectorAll("#formularioCadastro input")].map((i) => i.value).join("|"), mc: document.getElementById("mensagemConta").textContent, u: Conta.obterEstado().usuario, sit: Licenca.situacao().modo, est: document.body.dataset.estado }))));
+  });
 }
 
 async function entrarComoCliente(pagina, email, senha) {
-  await pagina.click("#botaoSeloLicenca");
-  await pagina.waitForSelector("#vistaEntrar:not([hidden])");
+  if (!(await pagina.isVisible("#acesso"))) {
+    await pagina.click("#botaoSeloLicenca");
+  }
+  await pagina.waitForSelector("#acesso:not([hidden]) #vistaEntrar:not([hidden])");
   await pagina.fill("#campoEntrarEmail", email);
   await pagina.fill("#campoEntrarSenha", senha || "senha1234");
   await pagina.click("#botaoEntrar");
+  await pagina.waitForSelector("#acesso", { state: "hidden", timeout: 8000 }).catch(async (erro) => { throw new Error("portao: " + JSON.stringify(await pagina.evaluate(() => ({ m: document.getElementById("mensagemAcesso").textContent, busy: document.getElementById("acesso").getAttribute("aria-busy"), u: Conta.obterEstado().usuario, e: document.getElementById("campoEntrarEmail").value, s: document.getElementById("campoEntrarSenha").value, v: document.getElementById("vistaEntrar").hidden })))); });
+  const apareceu = await pagina.waitForSelector("#vistaPainel:not([hidden])", { timeout: 3000 }).then(() => true, () => false);
+  if (!apareceu) {
+    await pagina.click("#botaoSeloLicenca");
+  }
   await pagina.waitForSelector("#vistaPainel:not([hidden])");
 }
 
@@ -92,8 +101,14 @@ test("Pix: CRC16 confere com o valor de referência e o código gerado é válid
 test("Conta: sem login o jogo roda em demonstração e abre a tela de entrada", async () => {
   const jogo = await N.abrirJogo({ firebase: true, bancoInicial: banco() });
   try {
-    await jogo.pagina.waitForSelector("#conta:not([hidden])");
+    await jogo.pagina.waitForSelector("#acesso:not([hidden])");
     assert.equal(await jogo.pagina.isVisible("#vistaEntrar"), true);
+    assert.equal(await jogo.pagina.evaluate(() => document.body.dataset.acesso), "aberto");
+    assert.equal(await jogo.pagina.isVisible("#conta"), false);
+    await jogo.pagina.keyboard.press("Escape");
+    assert.equal(await jogo.pagina.isVisible("#acesso"), true);
+    await jogo.pagina.click("#botaoDemonstracao");
+    assert.equal(await jogo.pagina.isVisible("#acesso"), false);
     const situacao = await jogo.pagina.evaluate(() => ({ modo: Licenca.situacao().modo, mesas: Licenca.limites().mesas, selo: document.getElementById("botaoSeloLicenca").textContent, oculto: document.getElementById("botaoSeloLicenca").hidden }));
     assert.equal(situacao.modo, "demonstracao");
     assert.equal(situacao.mesas, 4);
@@ -111,13 +126,13 @@ test("Conta: cadastro valida os campos e grava o perfil e o aceite dos termos", 
     const p = jogo.pagina;
     await abrirTelaDeCadastro(p);
     await p.click("#botaoCriarConta");
-    assert.match(await p.innerText("#mensagemConta"), /nome completo/i);
+    assert.match(await p.innerText("#mensagemAcesso"), /nome completo/i);
     await preencherCadastro(p, "maria@teste.com", { confirmacao: "outra-senha" });
     await p.click("#botaoCriarConta");
-    assert.match(await p.innerText("#mensagemConta"), /confirmação/i);
+    assert.match(await p.innerText("#mensagemAcesso"), /confirmação/i);
     await preencherCadastro(p, "maria@teste.com", { termos: false });
     await p.click("#botaoCriarConta");
-    assert.match(await p.innerText("#mensagemConta"), /termos/i);
+    assert.match(await p.innerText("#mensagemAcesso"), /termos/i);
     await preencherCadastro(p, "Maria@Teste.com");
     await p.click("#botaoCriarConta");
     await p.waitForSelector("#vistaPainel:not([hidden])");
@@ -130,12 +145,38 @@ test("Conta: cadastro valida os campos e grava o perfil e o aceite dos termos", 
     assert.ok(perfil.termosAceitoEm && perfil.criadoEm);
     assert.match(await p.innerText("#estadoConta"), /demonstração/i);
     await p.click("#botaoSairConta");
-    await p.waitForSelector("#vistaEntrar:not([hidden])");
+    await p.waitForSelector("#acesso:not([hidden]) #vistaEntrar:not([hidden])");
     await p.click("#botaoIrParaCadastro");
     await preencherCadastro(p, "maria@teste.com");
     await p.click("#botaoCriarConta");
-    await p.waitForFunction(() => /Já existe uma conta/.test(document.getElementById("mensagemConta").textContent));
+    await p.waitForFunction(() => /Já existe uma conta/.test(document.getElementById("mensagemAcesso").textContent));
     assert.deepEqual(naoErros(jogo.erros), []);
+  } finally {
+    await jogo.fechar();
+  }
+});
+
+test("Conta: Enter envia o formulário de entrada e a senha pode ser mostrada", async () => {
+  const jogo = await N.abrirJogo({ firebase: true, bancoInicial: banco() });
+  try {
+    const p = jogo.pagina;
+    await p.waitForSelector("#acesso:not([hidden])");
+    await p.fill("#campoEntrarEmail", "ninguem@teste.com");
+    await p.fill("#campoEntrarSenha", "qualquer123");
+    await p.click('[data-alvo="campoEntrarSenha"]');
+    assert.equal(await p.getAttribute("#campoEntrarSenha", "type"), "text");
+    await p.press("#campoEntrarSenha", "Enter");
+    await p.waitForFunction(() => /incorretos/.test(document.getElementById("mensagemAcesso").textContent));
+    await p.click("#botaoIrParaCadastro");
+    await p.fill("#campoCadastroSenha", "abc");
+    assert.equal(await p.getAttribute("#forcaDaSenha", "data-nivel"), "1");
+    await p.fill("#campoCadastroSenha", "Senha-Forte-2026!");
+    assert.equal(await p.getAttribute("#forcaDaSenha", "data-nivel"), "3");
+    await p.click("#botaoLerTermos");
+    assert.equal(await p.isVisible("#termosAcesso"), true);
+    await p.keyboard.press("Escape");
+    assert.equal(await p.isVisible("#termosAcesso"), false);
+    assert.equal(await p.isVisible("#acesso"), true);
   } finally {
     await jogo.fechar();
   }
@@ -145,15 +186,15 @@ test("Conta: login errado avisa, recuperar senha registra o pedido", async () =>
   const jogo = await N.abrirJogo({ firebase: true, bancoInicial: banco() });
   try {
     const p = jogo.pagina;
-    await p.waitForSelector("#conta:not([hidden])");
+    await p.waitForSelector("#acesso:not([hidden])");
     await p.fill("#campoEntrarEmail", "ninguem@teste.com");
     await p.fill("#campoEntrarSenha", "qualquer123");
     await p.click("#botaoEntrar");
-    await p.waitForFunction(() => /incorretos/.test(document.getElementById("mensagemConta").textContent));
+    await p.waitForFunction(() => /incorretos/.test(document.getElementById("mensagemAcesso").textContent));
     await p.click("#botaoIrParaRecuperar");
     await p.fill("#campoRecuperarEmail", "ninguem@teste.com");
     await p.click("#botaoEnviarRecuperacao");
-    await p.waitForFunction(() => /link chegará/.test(document.getElementById("mensagemConta").textContent));
+    await p.waitForFunction(() => /link chegará/.test(document.getElementById("mensagemAcesso").textContent));
     assert.deepEqual((await dadosDoBanco(p)).recuperacoes, ["ninguem@teste.com"]);
   } finally {
     await jogo.fechar();
