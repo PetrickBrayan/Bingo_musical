@@ -405,7 +405,7 @@ const Jogo = (() => {
   }
 
   function renderizar() {
-    if (recargaPendente && (estado === "boasvindas" || estado === "inicio")) {
+    if (recargaPendente && (estado === "boasvindas" || estado === "inicio") && document.body.dataset.acesso !== "aberto") {
       recargaPendente = false;
       window.location.reload();
       return;
@@ -1448,7 +1448,7 @@ const Jogo = (() => {
   let recargaPendente = false;
 
   function recarregarQuandoPossivel() {
-    if (estado === "boasvindas" || estado === "inicio") {
+    if ((estado === "boasvindas" || estado === "inicio") && document.body.dataset.acesso !== "aberto") {
       window.location.reload();
       return;
     }

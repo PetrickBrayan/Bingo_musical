@@ -1,4 +1,4 @@
-const VERSAO = "2026.12.23-1";
+const VERSAO = "2026.12.28-1";
 const CACHE_APP = "bingo-app-" + VERSAO;
 const CACHE_AUDIOS = "bingo-audios-v1";
 const ARQUIVOS_DO_APP = [
@@ -7,6 +7,7 @@ const ARQUIVOS_DO_APP = [
   "manifest.webmanifest",
   "css/estilo.css",
   "css/epocas.css",
+  "css/acesso.css",
   "icones/icone-192.png",
   "icones/icone-512.png",
   "js/configuracao.js",
@@ -36,6 +37,7 @@ const ARQUIVOS_DO_APP = [
   "js/preparacao.js",
   "js/tela-licenca.js",
   "js/tela-conta.js",
+  "js/tela-acesso.js",
   "js/jogo.js",
   "js/principal.js"
 ];

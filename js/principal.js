@@ -197,6 +197,9 @@ function focoEmCampo(evento) {
 }
 
 function tratarTecla(evento) {
+  if (document.body.dataset.acesso === "aberto") {
+    return;
+  }
   if (focoEmCampo(evento)) {
     if (evento.key === "Escape" || (evento.key === "Enter" && evento.target.tagName !== "TEXTAREA")) {
       evento.target.blur();

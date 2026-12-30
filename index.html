@@ -9,6 +9,7 @@
   <title>Bingo Musical - Anos Dourados</title>
   <link rel="stylesheet" href="css/estilo.css">
   <link rel="stylesheet" href="css/epocas.css">
+  <link rel="stylesheet" href="css/acesso.css">
 </head>
 <body data-tema="escuro" data-estado="boasvindas" data-resposta="multipla-escolha">
   <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -365,37 +366,131 @@
     <ol id="listaIntervalo" class="lista-placar lista-intervalo"></ol>
   </section>
 
-  <section id="conta" class="sobreposicao" role="dialog" aria-modal="true" aria-labelledby="tituloConta" hidden>
-    <h2 id="tituloConta">Minha conta</h2>
-    <p id="mensagemConta" class="aviso-lista mensagem-conta" role="alert"></p>
+  <main id="acesso" class="acesso" role="dialog" aria-modal="true" aria-labelledby="acessoTitulo" hidden>
+    <aside class="acesso__marca" aria-hidden="false">
+      <div class="acesso__discos" aria-hidden="true"></div>
+      <div class="acesso__marca-conteudo">
+        <svg class="acesso__logo" viewBox="0 0 96 96" role="img" aria-label="Bingo Musical">
+          <defs>
+            <linearGradient id="gAcessoOuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#b8892a"/></linearGradient>
+          </defs>
+          <circle cx="48" cy="48" r="45" fill="#2d121b" stroke="url(#gAcessoOuro)" stroke-width="3"/>
+          <circle cx="48" cy="48" r="35" fill="none" stroke="#f4c95d" stroke-opacity="0.35" stroke-width="1"/>
+          <circle cx="48" cy="48" r="26" fill="none" stroke="#f4c95d" stroke-opacity="0.25" stroke-width="1"/>
+          <path d="M40 66V30l24-6v32" fill="none" stroke="url(#gAcessoOuro)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="34" cy="66" rx="8" ry="6" fill="url(#gAcessoOuro)"/>
+          <ellipse cx="58" cy="56" rx="8" ry="6" fill="url(#gAcessoOuro)"/>
+        </svg>
+        <p class="acesso__nome">Bingo Musical</p>
+        <p class="acesso__subtitulo">Anos Dourados</p>
+        <ul class="acesso__vantagens">
+          <li><span class="acesso__marcador" aria-hidden="true"></span>Trechos de músicas brasileiras que todo mundo conhece</li>
+          <li><span class="acesso__marcador" aria-hidden="true"></span>Competição animada entre as mesas do evento</li>
+          <li><span class="acesso__marcador" aria-hidden="true"></span>Funciona no celular, na TV e no computador</li>
+        </ul>
+      </div>
+      <p class="acesso__creditos">Jogo criado por Petrick Brayan</p>
+    </aside>
 
-    <div id="vistaEntrar" class="vista-conta" hidden>
-      <p class="aviso-lista">Entre para liberar o jogo completo. Sem conta, o jogo funciona em demonstração.</p>
-      <form id="formularioEntrar" class="campos-certificado campos-licenca" novalidate>
-        <label class="campo-certificado campo-certificado--largo"><span>E-mail</span><input id="campoEntrarEmail" type="email" autocomplete="username" maxlength="120" inputmode="email"></label>
-        <label class="campo-certificado campo-certificado--largo"><span>Senha</span><input id="campoEntrarSenha" type="password" autocomplete="current-password" maxlength="100"></label>
-        <button id="botaoEntrar" class="botao-controle botao-controle--destaque campo-certificado--largo" type="submit">Entrar</button>
-      </form>
-      <div class="botoes-lista">
-        <button id="botaoIrParaCadastro" class="botao-controle" type="button">Criar minha conta</button>
-        <button id="botaoIrParaRecuperar" class="botao-controle" type="button">Esqueci a senha</button>
-        <button id="botaoContaLicencaEntrar" class="botao-controle" type="button">Tenho um código de licença</button>
+    <div class="acesso__painel">
+      <div class="acesso__cartao">
+        <p id="mensagemAcesso" class="acesso__mensagem" role="alert" data-tipo=""></p>
+
+        <section id="vistaEntrar" class="acesso__vista" aria-labelledby="acessoTitulo">
+          <h2 id="acessoTitulo" class="acesso__titulo">Bem-vindo de volta</h2>
+          <p class="acesso__texto">Entre na sua conta para continuar.</p>
+          <form id="formularioEntrar" class="acesso__formulario" novalidate>
+            <div class="acesso__campo">
+              <label for="campoEntrarEmail">E-mail</label>
+              <input id="campoEntrarEmail" type="email" autocomplete="username" inputmode="email" maxlength="120" placeholder="voce@exemplo.com">
+            </div>
+            <div class="acesso__campo">
+              <label for="campoEntrarSenha">Senha</label>
+              <div class="acesso__senha">
+                <input id="campoEntrarSenha" type="password" autocomplete="current-password" maxlength="100" placeholder="Sua senha">
+                <button type="button" class="acesso__olho" data-alvo="campoEntrarSenha" aria-pressed="false" aria-label="Mostrar a senha">Mostrar</button>
+              </div>
+            </div>
+            <div class="acesso__linha">
+              <button id="botaoIrParaRecuperar" class="acesso__link" type="button">Esqueci minha senha</button>
+            </div>
+            <button id="botaoEntrar" class="acesso__botao" type="submit"><span class="acesso__botao-texto">Entrar</span></button>
+          </form>
+          <div class="acesso__separador"><span>ou</span></div>
+          <button id="botaoIrParaCadastro" class="acesso__botao acesso__botao--secundario" type="button">Criar uma conta</button>
+        </section>
+
+        <section id="vistaCadastro" class="acesso__vista" aria-labelledby="tituloCadastro" hidden>
+          <h2 id="tituloCadastro" class="acesso__titulo">Crie a sua conta</h2>
+          <p class="acesso__texto">Leva menos de um minuto. Depois você escolhe o plano.</p>
+          <form id="formularioCadastro" class="acesso__formulario acesso__formulario--grade" novalidate>
+            <div class="acesso__campo acesso__campo--largo">
+              <label for="campoCadastroNome">Nome completo</label>
+              <input id="campoCadastroNome" type="text" autocomplete="name" maxlength="80" placeholder="Maria da Silva">
+            </div>
+            <div class="acesso__campo">
+              <label for="campoCadastroEmail">E-mail</label>
+              <input id="campoCadastroEmail" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="voce@exemplo.com">
+            </div>
+            <div class="acesso__campo">
+              <label for="campoCadastroTelefone">Telefone com DDD (WhatsApp)</label>
+              <input id="campoCadastroTelefone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(22) 99999-9999">
+            </div>
+            <div class="acesso__campo acesso__campo--largo">
+              <label for="campoCadastroEntidade">Entidade ou grupo <span class="acesso__opcional">(opcional)</span></label>
+              <input id="campoCadastroEntidade" type="text" autocomplete="organization" maxlength="80" placeholder="Associação, clube, empresa…">
+            </div>
+            <div class="acesso__campo">
+              <label for="campoCadastroSenha">Senha</label>
+              <div class="acesso__senha">
+                <input id="campoCadastroSenha" type="password" autocomplete="new-password" maxlength="100" placeholder="Mínimo de 8 caracteres">
+                <button type="button" class="acesso__olho" data-alvo="campoCadastroSenha" aria-pressed="false" aria-label="Mostrar a senha">Mostrar</button>
+              </div>
+              <div id="forcaDaSenha" class="acesso__forca" data-nivel="0" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p id="textoForcaSenha" class="acesso__dica">Use pelo menos 8 caracteres.</p>
+            </div>
+            <div class="acesso__campo">
+              <label for="campoCadastroConfirmacao">Repita a senha</label>
+              <div class="acesso__senha">
+                <input id="campoCadastroConfirmacao" type="password" autocomplete="new-password" maxlength="100" placeholder="Digite de novo">
+                <button type="button" class="acesso__olho" data-alvo="campoCadastroConfirmacao" aria-pressed="false" aria-label="Mostrar a senha repetida">Mostrar</button>
+              </div>
+            </div>
+            <label class="acesso__aceite acesso__campo--largo" for="caixaTermosConta">
+              <input id="caixaTermosConta" type="checkbox">
+              <span>Li e aceito os <button id="botaoLerTermos" class="acesso__link" type="button">termos de uso e a política de privacidade</button></span>
+            </label>
+            <button id="botaoCriarConta" class="acesso__botao acesso__campo--largo" type="submit"><span class="acesso__botao-texto">Criar conta</span></button>
+          </form>
+          <p class="acesso__rodape-vista">Já tem conta? <button id="botaoIrParaEntrar" class="acesso__link" type="button">Entrar</button></p>
+        </section>
+
+        <section id="vistaRecuperar" class="acesso__vista" aria-labelledby="tituloRecuperar" hidden>
+          <h2 id="tituloRecuperar" class="acesso__titulo">Recuperar a senha</h2>
+          <p class="acesso__texto">Escreva o e-mail da conta. Enviaremos um link para criar uma senha nova.</p>
+          <form id="formularioRecuperar" class="acesso__formulario" novalidate>
+            <div class="acesso__campo">
+              <label for="campoRecuperarEmail">E-mail</label>
+              <input id="campoRecuperarEmail" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="voce@exemplo.com">
+            </div>
+            <button id="botaoEnviarRecuperacao" class="acesso__botao" type="submit"><span class="acesso__botao-texto">Enviar link</span></button>
+          </form>
+          <p class="acesso__rodape-vista"><button id="botaoVoltarParaEntrar" class="acesso__link" type="button">Voltar para entrar</button></p>
+        </section>
+
+        <div class="acesso__extras">
+          <button id="botaoContaLicencaEntrar" class="acesso__link acesso__link--suave" type="button" hidden>Tenho um código de licença</button>
+          <button id="botaoDemonstracao" class="acesso__link acesso__link--suave" type="button">Experimentar em modo demonstração</button>
+        </div>
       </div>
     </div>
 
-    <div id="vistaCadastro" class="vista-conta" hidden>
-      <p class="aviso-lista">Crie a sua conta para comprar um plano ou usar um código promocional.</p>
-      <form id="formularioCadastro" class="campos-certificado campos-licenca" novalidate>
-        <label class="campo-certificado"><span>Nome completo</span><input id="campoCadastroNome" type="text" autocomplete="name" maxlength="80"></label>
-        <label class="campo-certificado"><span>E-mail</span><input id="campoCadastroEmail" type="email" autocomplete="email" maxlength="120" inputmode="email"></label>
-        <label class="campo-certificado"><span>Telefone com DDD (WhatsApp)</span><input id="campoCadastroTelefone" type="tel" autocomplete="tel" maxlength="20" inputmode="tel"></label>
-        <label class="campo-certificado"><span>Entidade ou grupo (opcional)</span><input id="campoCadastroEntidade" type="text" autocomplete="organization" maxlength="80"></label>
-        <label class="campo-certificado"><span>Senha (mínimo 8 caracteres)</span><input id="campoCadastroSenha" type="password" autocomplete="new-password" maxlength="100"></label>
-        <label class="campo-certificado"><span>Repita a senha</span><input id="campoCadastroConfirmacao" type="password" autocomplete="new-password" maxlength="100"></label>
-        <details id="termosConta" class="personalizar-certificado campo-certificado--largo">
-          <summary>Ler os termos de uso e a política de privacidade</summary>
+    <div id="termosAcesso" class="acesso__termos" role="dialog" aria-modal="true" aria-labelledby="tituloTermosAcesso" hidden>
+      <div class="acesso__termos-caixa">
+        <h2 id="tituloTermosAcesso">Termos de uso e política de privacidade</h2>
+        <div class="acesso__termos-texto">
           <h3>Termos de uso</h3>
-          <ol class="termos-licenca">
+          <ol>
             <li><strong>Serviço:</strong> o Bingo Musical é um jogo para eventos. O acesso completo é liberado por plano (diário ou mensal) ou por código promocional, e vale para o período contratado.</li>
             <li><strong>Conta:</strong> é pessoal. Não compartilhe a sua senha nem o seu acesso com terceiros.</li>
             <li><strong>Pagamento:</strong> feito por Pix. O acesso é liberado depois que o administrador confirma o pagamento. Pagamentos não confirmados ou estornados podem cancelar o acesso.</li>
@@ -406,32 +501,24 @@
             <li><strong>Cancelamento:</strong> o administrador pode suspender contas que descumprirem estes termos. Você pode pedir a exclusão da sua conta a qualquer momento.</li>
           </ol>
           <h3>Política de privacidade (LGPD)</h3>
-          <ol class="termos-licenca">
+          <ol>
             <li><strong>Dados coletados:</strong> nome, e-mail, telefone, entidade (opcional), pedidos de plano e período de acesso.</li>
             <li><strong>Para que usamos:</strong> criar a sua conta, liberar o acesso, confirmar pagamentos e dar suporte. Não vendemos nem compartilhamos os seus dados.</li>
             <li><strong>Onde ficam:</strong> em banco de dados do Google Firebase, com acesso restrito ao administrador e a você. Os nomes de mesas, pontos e certificados do jogo ficam só no seu aparelho.</li>
             <li><strong>Seus direitos:</strong> pedir acesso, correção ou exclusão dos seus dados, falando com o administrador pelo WhatsApp.</li>
             <li><strong>Pagamento:</strong> o Pix é feito no aplicativo do seu banco. O jogo não recebe nem guarda dados bancários ou de cartão.</li>
           </ol>
-        </details>
-        <label class="campo-certificado campo-certificado--marcar campo-certificado--largo"><input id="caixaTermosConta" type="checkbox"><span>Li e aceito os termos de uso e a política de privacidade</span></label>
-        <button id="botaoCriarConta" class="botao-controle botao-controle--destaque campo-certificado--largo" type="submit">Criar conta</button>
-      </form>
-      <div class="botoes-lista">
-        <button id="botaoIrParaEntrar" class="botao-controle" type="button">Já tenho conta</button>
+        </div>
+        <div class="acesso__termos-acoes">
+          <button id="botaoFecharTermos" class="acesso__botao" type="button">Entendi</button>
+        </div>
       </div>
     </div>
+  </main>
 
-    <div id="vistaRecuperar" class="vista-conta" hidden>
-      <p class="aviso-lista">Escreva o e-mail da conta. Enviaremos um link para criar uma senha nova.</p>
-      <form id="formularioRecuperar" class="campos-certificado campos-licenca" novalidate>
-        <label class="campo-certificado campo-certificado--largo"><span>E-mail</span><input id="campoRecuperarEmail" type="email" autocomplete="email" maxlength="120" inputmode="email"></label>
-        <button id="botaoEnviarRecuperacao" class="botao-controle botao-controle--destaque campo-certificado--largo" type="submit">Enviar link</button>
-      </form>
-      <div class="botoes-lista">
-        <button id="botaoVoltarParaEntrar" class="botao-controle" type="button">Voltar</button>
-      </div>
-    </div>
+  <section id="conta" class="sobreposicao" role="dialog" aria-modal="true" aria-labelledby="tituloConta" hidden>
+    <h2 id="tituloConta">Minha conta</h2>
+    <p id="mensagemConta" class="aviso-lista mensagem-conta" role="alert"></p>
 
     <div id="vistaPainel" class="vista-conta" hidden>
       <p id="estadoConta" class="estado-licenca" role="status"></p>
@@ -995,6 +1082,7 @@
   <script src="js/preparacao.js"></script>
   <script src="js/tela-licenca.js"></script>
   <script src="js/tela-conta.js"></script>
+  <script src="js/tela-acesso.js"></script>
   <script src="js/jogo.js"></script>
   <script src="js/principal.js"></script>
 </body>

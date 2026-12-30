@@ -3,8 +3,8 @@ const TelaConta = (() => {
   const sobreposicao = pegar("conta");
   const titulo = pegar("tituloConta");
   const mensagem = pegar("mensagemConta");
-  const vistas = { entrar: pegar("vistaEntrar"), cadastro: pegar("vistaCadastro"), recuperar: pegar("vistaRecuperar"), painel: pegar("vistaPainel"), pagamento: pegar("vistaPagamento") };
-  const titulos = { entrar: "Entrar", cadastro: "Criar conta", recuperar: "Recuperar senha", painel: "Minha conta", pagamento: "Pagar com Pix" };
+  const vistas = { painel: pegar("vistaPainel"), pagamento: pegar("vistaPagamento") };
+  const titulos = { painel: "Minha conta", pagamento: "Pagar com Pix" };
   const estadoConta = pegar("estadoConta");
   const dadosConta = pegar("dadosConta");
   const avisoPlanos = pegar("avisoPlanos");
@@ -19,7 +19,7 @@ const TelaConta = (() => {
   const botaoJaPaguei = pegar("botaoJaPaguei");
   const statusDosPedidos = { aguardando: "Aguardando pagamento", informado: "Pagamento informado, em conferência", pago: "Pago e liberado", recusado: "Recusado", cancelado: "Cancelado" };
   const chaveAvisada = "bingoMusical.contaAvisada";
-  let vistaAtual = "entrar";
+  let vistaAtual = "painel";
   let pedidoAberto = null;
   let ocupado = false;
 
@@ -204,7 +204,6 @@ const TelaConta = (() => {
     const estado = Conta.obterEstado();
     if (vistaAtual === "painel" || vistaAtual === "pagamento") {
       if (!estado.usuario) {
-        mostrarVista("entrar");
         return;
       }
       if (vistaAtual === "painel") {
@@ -285,40 +284,6 @@ const TelaConta = (() => {
     window.open(endereco, "_blank", "noopener");
   }
 
-  function aoEntrar(evento) {
-    evento.preventDefault();
-    executar(() => Conta.entrar(pegar("campoEntrarEmail").value, pegar("campoEntrarSenha").value), () => {
-      pegar("campoEntrarSenha").value = "";
-      irParaPainel();
-    });
-  }
-
-  function aoCadastrar(evento) {
-    evento.preventDefault();
-    const dados = {
-      nome: pegar("campoCadastroNome").value,
-      email: pegar("campoCadastroEmail").value,
-      telefone: pegar("campoCadastroTelefone").value,
-      entidade: pegar("campoCadastroEntidade").value,
-      senha: pegar("campoCadastroSenha").value,
-      confirmacao: pegar("campoCadastroConfirmacao").value,
-      termos: pegar("caixaTermosConta").checked
-    };
-    executar(() => Conta.cadastrar(dados), () => {
-      pegar("campoCadastroSenha").value = "";
-      pegar("campoCadastroConfirmacao").value = "";
-      irParaPainel();
-      mostrarMensagem("Conta criada! Escolha um plano ou use um código promocional.", "ok");
-    });
-  }
-
-  function aoRecuperar(evento) {
-    evento.preventDefault();
-    executar(() => Conta.recuperarSenha(pegar("campoRecuperarEmail").value), () => {
-      mostrarMensagem("Pronto. Se o e-mail tiver conta, o link chegará em instantes. Olhe também o spam.", "ok");
-    });
-  }
-
   function usarCodigo() {
     executar(() => Conta.resgatarCodigo(campoCodigo.value), (resultado) => {
       campoCodigo.value = "";
@@ -343,9 +308,13 @@ const TelaConta = (() => {
     }
   }
 
-  function abrir() {
+  function abrir(mensagemInicial, aposEntrar) {
     if (!Conta.disponivel()) {
       TelaLicenca.abrir(false, true);
+      return;
+    }
+    if (!aposEntrar && !Conta.obterEstado().usuario) {
+      TelaAcesso.abrir("entrar");
       return;
     }
     try {
@@ -354,13 +323,10 @@ const TelaConta = (() => {
       mostrarMensagem("", "");
     }
     mostrarMensagem("", "");
-    const estado = Conta.obterEstado();
-    if (estado.usuario) {
-      irParaPainel();
-      Conta.carregarTudo();
-    } else {
-      mostrarVista("entrar");
-      Nuvem.iniciar().catch(() => null);
+    irParaPainel();
+    Conta.carregarTudo();
+    if (typeof mensagemInicial === "string" && mensagemInicial) {
+      mostrarMensagem(mensagemInicial, "ok");
     }
     Tela.abrirSobreposicao("conta");
   }
@@ -377,25 +343,17 @@ const TelaConta = (() => {
     if (!Conta.disponivel() || !Licenca.emDemonstracao() || jaFoiAvisada() || document.body.dataset.estado !== "boasvindas") {
       return;
     }
-    if (Conta.obterEstado().usuario && Conta.obterEstado().acesso) {
+    if (!Conta.obterEstado().usuario || Conta.obterEstado().acesso || TelaAcesso.aberto()) {
       return;
     }
     abrir();
   }
 
   function ligar() {
-    pegar("formularioEntrar").addEventListener("submit", aoEntrar);
-    pegar("formularioCadastro").addEventListener("submit", aoCadastrar);
-    pegar("formularioRecuperar").addEventListener("submit", aoRecuperar);
-    pegar("botaoIrParaCadastro").addEventListener("click", () => { mostrarMensagem("", ""); mostrarVista("cadastro"); });
-    pegar("botaoIrParaEntrar").addEventListener("click", () => { mostrarMensagem("", ""); mostrarVista("entrar"); });
-    pegar("botaoIrParaRecuperar").addEventListener("click", () => { mostrarMensagem("", ""); mostrarVista("recuperar"); });
-    pegar("botaoVoltarParaEntrar").addEventListener("click", () => { mostrarMensagem("", ""); mostrarVista("entrar"); });
-    pegar("botaoContaLicencaEntrar").addEventListener("click", abrirLicencaManual);
     pegar("botaoContaLicencaPainel").addEventListener("click", abrirLicencaManual);
     pegar("botaoUsarCodigo").addEventListener("click", usarCodigo);
     pegar("botaoPedirCodigo").addEventListener("click", () => abrirWhatsApp(Conta.mensagemDePedidoDeCodigo()));
-    pegar("botaoSairConta").addEventListener("click", () => executar(() => Conta.sair(), () => { mostrarVista("entrar"); mostrarMensagem("Você saiu da conta.", "ok"); }));
+    pegar("botaoSairConta").addEventListener("click", () => executar(() => Conta.sair(), () => { Tela.fecharSobreposicoes(); TelaAcesso.abrir("entrar"); }));
     pegar("botaoCopiarPix").addEventListener("click", copiarPix);
     pegar("botaoJaPaguei").addEventListener("click", () => executar(() => Conta.informarPagamento(pedidoAberto.id), () => {
       pedidoAberto = Object.assign({}, pedidoAberto, { status: "informado" });
@@ -406,8 +364,7 @@ const TelaConta = (() => {
     pegar("botaoVoltarDoPagamento").addEventListener("click", () => { mostrarMensagem("", ""); irParaPainel(); });
     pegar("botaoWhatsAppPagamento").addEventListener("click", () => abrirWhatsApp(`Olá! Fiz o pedido ${pedidoAberto ? pedidoAberto.referencia : ""} no Bingo Musical e preciso de ajuda.`));
     if (!Licenca.assinaturaAtiva()) {
-      pegar("botaoContaLicencaEntrar").hidden = true;
-      pegar("botaoContaLicencaPainel").hidden = true;
+        pegar("botaoContaLicencaPainel").hidden = true;
     }
     Conta.aoMudar(atualizarTudo);
     Licenca.aoMudar(atualizarTudo);
